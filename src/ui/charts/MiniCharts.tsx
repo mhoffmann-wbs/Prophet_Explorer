@@ -20,8 +20,10 @@ interface LineChartProps {
   height?: number
   /** Vertical marker (e.g. the train/forecast split or an event day). */
   marker?: { day: number; label?: string }
-  /** Drawn under the axes' bottom edge, e.g. changepoint ticks; gets the x scale and the plot box. */
-  overlay?: (x: (d: number) => number, box: Box) => ReactNode
+  /** Extra marks, e.g. changepoint ticks or dots; gets the x scale, the plot box and the y scale. */
+  overlay?: (x: (d: number) => number, box: Box, y: (v: number) => number) => ReactNode
+  /** Drawn behind the lines (e.g. shaded phases); same arguments as overlay. */
+  underlay?: (x: (d: number) => number, box: Box, y: (v: number) => number) => ReactNode
   /** Custom x labels instead of dates. */
   xTicks?: { day: number; label: string }[]
   /** Include 0 in the y range (default true; off for levels like the trend). */
@@ -29,7 +31,7 @@ interface LineChartProps {
 }
 
 /** A compact line chart over days with hover readout. */
-export function LineChart({ days, series, format, yTitle, height = 220, marker, overlay, xTicks, zero = true }: LineChartProps) {
+export function LineChart({ days, series, format, yTitle, height = 220, marker, overlay, underlay, xTicks, zero = true }: LineChartProps) {
   const [ref, width] = useWidth<HTMLDivElement>(400)
   const [hover, setHover] = useState<number>()
   const box: Box = { width, height, left: 60, right: 10, top: 10, bottom: 26 }
@@ -57,6 +59,7 @@ export function LineChart({ days, series, format, yTitle, height = 220, marker, 
         }}
         onPointerLeave={() => setHover(undefined)}
       >
+        {underlay?.(x, box, y)}
         <YAxis box={box} y={y} domain={domain} format={format} title={yTitle} count={4} />
         {xTicks ? (
           <g className="axis">
@@ -82,7 +85,7 @@ export function LineChart({ days, series, format, yTitle, height = 220, marker, 
         {series.map((s, k) => (
           <path key={k} className={s.className + (s.dashed ? ' dashed' : '')} d={linePath(days, s.ys, x, y, s.from, s.to)} />
         ))}
-        {overlay?.(x, box)}
+        {overlay?.(x, box, y)}
         {hover !== undefined && Number.isFinite(main.ys[hover]) && (
           <g className="hover">
             <line x1={x(days[hover])} x2={x(days[hover])} y1={box.top} y2={box.height - box.bottom} />

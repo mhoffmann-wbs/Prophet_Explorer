@@ -1,0 +1,122 @@
+.blocks-page {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.block-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+.block-tab {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--text);
+  text-decoration: none;
+  font-size: 13.5px;
+}
+.block-tab:hover {
+  border-color: var(--accent);
+}
+.block-tab.active {
+  background: var(--accent-soft);
+  border-color: var(--accent);
+  font-weight: 600;
+}
+.block-tabs-note {
+  flex: 1 1 320px;
+  margin-left: 6px;
+}
+.playground .base-note {
+  margin: -4px 0 12px;
+}
+.playground .swatch,
+.blocks-page .swatch {
+  display: inline-block;
+  flex: none;
+}
+
+.readouts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+  gap: 8px;
+}
+.readout {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 8px 12px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+}
+.readout b {
+  font-size: 22px;
+  font-variant-numeric: tabular-nums;
+}
+
+.chart-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(380px, 1fr));
+  gap: 12px;
+}
+.chart-panel {
+  padding: 10px 14px 12px;
+  min-width: 0;
+}
+.chart-panel.wide {
+  grid-column: 1 / -1;
+}
+.chart-panel h3 {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0 0 6px;
+  font-size: 14px;
+}
+.chart-panel .caption {
+  font-size: 12.5px;
+  margin: 8px 0 0;
+  max-width: 110ch;
+}
+.chart-panel .off-note {
+  margin: 0;
+  padding: 18px 12px;
+  text-align: center;
+  background: var(--surface-2);
+  border-radius: 8px;
+  font-size: 13px;
+}
+.spinner.inline {
+  display: inline-block;
+  vertical-align: -2px;
+  margin-right: 4px;
+}
+.grid-table tr.current td {
+  background: var(--accent-soft);
+}
+
+/* Legend swatches for the playground series */
+.swatch.key-actual { background: var(--series-actual); }
+.swatch.key-forecast { background: var(--series-forecast); }
+.swatch.key-truth { background: var(--series-truth); border-radius: 50%; }
+.swatch.key-faint { background: var(--text-3); opacity: 0.7; }
+.swatch.key-thin { background: var(--text-2); height: 2px; }
+.swatch.key-now { background: var(--accent); width: 2px; }
+.swatch.key-cp { background: var(--comp-trend); width: 2px; }
+.swatch.key-window { background: color-mix(in srgb, var(--comp-events) 25%, transparent); }
+.swatch.key-pre { background: var(--phase-pre); border: 1px solid var(--border); }
+.swatch.key-regular { background: var(--phase-reg); border: 1px solid var(--border); }
+.swatch.key-post { background: var(--phase-post); border: 1px solid var(--border); }
+.chart .stroke-none { fill: none; stroke: none; }
+.chart .cp-used { stroke: var(--comp-trend); stroke-width: 1.5; opacity: 0.8; }
+
+[data-present='true'] .readout b {
+  font-size: 28px;
+}

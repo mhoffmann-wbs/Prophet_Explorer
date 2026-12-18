@@ -3,6 +3,7 @@ import { ModelPage } from './ui/model/ModelPage'
 import { Home } from './ui/pages/Home'
 import { Placeholder } from './ui/pages/Placeholder'
 import { SetupsPage } from './ui/setups/SetupsPage'
+import { BlocksPage } from './ui/blocks/BlocksPage'
 import { href, ROUTES, useRoute } from './ui/routes'
 import './App.css'
 
@@ -76,6 +77,8 @@ export default function App() {
           <ModelPage />
         ) : route.id === 'setups' ? (
           <SetupsPage param={route.param} />
+        ) : route.id === 'blocks' ? (
+          <BlocksPage param={route.param} />
         ) : route.id === 'compare' ? (
           <Placeholder title="A/B compare" milestone="M7" />
         ) : (

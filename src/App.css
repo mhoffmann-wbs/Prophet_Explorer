@@ -123,3 +123,19 @@
 .c-weekly { color: var(--comp-weekly); }
 .c-events { color: var(--comp-events); }
 .c-regressor { color: var(--comp-regressor); }
+
+/* Change against a reference value (scoreboard, playgrounds): green = better (lower error). */
+.delta {
+  font-size: 11px;
+  font-weight: 500;
+  margin-left: 2px;
+}
+.delta.better {
+  color: var(--ok);
+}
+.delta.worse {
+  color: var(--bad);
+}
+.delta.flat {
+  color: var(--text-3);
+}

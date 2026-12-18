@@ -34,6 +34,7 @@ The **simulation engine** is kept strictly separate from the **UI**, as in the s
   - **Output**: `ProphetConfig` + data → a `FitResult` holding the forecast (`yhat`, bounds, and every component column like Prophet's `predict()`), the changepoints with their deltas, the betas per block, and validation metrics. The UI renders `FitResult`s and never re-implements model logic.
   - `nfl/`: phase flags and NFL-year helpers over `src/data/nfl_schedule.json`. That JSON is the single source of the calendar for both TS and `scripts/nfl.py`, so phase rules must stay identical on both sides.
   - Country holidays come from `src/data/country_holidays.json` (see "Reference data" below).
+  - `inspect.ts`: inspector data for the playgrounds (Fourier waves, changepoint slopes, event effects per day), derived from a `FitResult`.
   - `setups.ts`: the named setups for the scoreboard and presets, with the same configs as `CONFIGS` in `scripts/export_reference.py` (a test checks this).
 - `runProphet(config)` in `src/sim/prophet.ts` is the entry point. The UI calls it only through `fitProphet()` in `src/sim/client.ts`, which runs it in a **Web Worker** (`worker.ts`) and caches results by `configKey(config)`. View settings (display window, chart zoom) must never trigger a refit, the same rule as the original app.
 - `src/content/`: explanation text per component and the glossary (port the relevant terms from `neural-net-playground/pages/utils/glossary.py`), kept apart from the components that render it.

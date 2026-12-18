@@ -5,6 +5,7 @@ export const ROUTES = [
   { id: 'home', label: 'Home' },
   { id: 'model', label: 'Model' },
   { id: 'setups', label: 'Setups' },
+  { id: 'blocks', label: 'Building blocks' },
   { id: 'compare', label: 'A/B compare' },
   { id: 'data', label: 'Data' },
 ] as const

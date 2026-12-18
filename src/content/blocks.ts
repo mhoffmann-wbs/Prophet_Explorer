@@ -1,0 +1,105 @@
+// Texts of the building-block playgrounds: what each block is, what to try, how to read the charts, the takeaway.
+// The claims follow the engine's own sweeps on this data (see PLAN.md, M6); numbers are shown live, never written here.
+
+export interface BlockText {
+  title: string
+  /** One line for the tab and the page heading. */
+  short: string
+  intro: string
+  base: string
+  tryThis: string[]
+  captions: Record<string, string>
+  takeaway: string
+}
+
+export const BLOCKS_INTRO =
+  'Each playground takes one building block of Prophet apart. You change only that block, the rest of the model stays fixed, and you see what the block learned and what it does to the forecast. Nothing here changes your settings on the Model page.'
+
+export const BLOCKS: Record<'changepoints' | 'fourier' | 'events' | 'regressor', BlockText> = {
+  changepoints: {
+    title: 'Changepoints: how the trend bends',
+    short: 'Changepoints',
+    intro:
+      'Prophet’s trend is a line that may change its slope at 25 potential changepoints, spread evenly over the first part of the training history. Every changepoint gets a slope change, but a Laplace prior pulls most of them to zero. Trend flexibility (the changepoint prior scale) sets how strongly: small values keep the trend stiff, large values let it bend at many changepoints.',
+    base: 'Starts from setup 4 (yearly + weekly + NFL events).',
+    tryThis: [
+      'Move Trend flexibility to the far left. How many changepoints are still in use? Then move it to the far right.',
+      'Set the changepoint range to 95% at high flexibility. The trend can now bend close to the end of the training data, and the forecast carries that last bend forward.',
+      'Look at the MAE chart: training error barely moves, while the validation error goes up as the trend gets more flexible.',
+    ],
+    captions: {
+      trend:
+        'The fitted trend (solid in training, dashed in the validation year) against the 365-day average of the data. Dotted lines mark the 25 potential changepoints. In the shaded part at the end there are none, so the trend runs straight there and into the forecast. The faint line is the trend with the default settings (flexibility 0.05, range 80%).',
+      changes:
+        'How much the slope changes at each potential changepoint, in points of search interest per year. Most are zero: the prior lets only a few changepoints matter. The higher the flexibility, the more and bigger bars.',
+      sweep:
+        'Training and validation MAE for 8 flexibility values with your changepoint range (log scale). On this series the seasonality does most of the work, so the trend’s flexibility only shifts the error a little, but more flexibility never helps the validation year.',
+    },
+    takeaway:
+      'Flexibility lets the trend fit the past more closely, but the forecast only continues the trend’s last slope. A trend that bends near the end of the history extrapolates that bend into the future. On this data a stiff trend forecasts best.',
+  },
+  fourier: {
+    title: 'Fourier terms: building a seasonal curve from waves',
+    short: 'Fourier terms',
+    intro:
+      'Prophet builds every seasonality from sine and cosine waves. Order 1 is one wave per year, order 2 adds a wave that goes up and down twice a year, and so on. Prophet fits one height per wave, and the sum of all waves is the seasonal curve. The Fourier order sets how many waves there are, and so how sharp the curve’s peaks and drops can get.',
+    base: 'Starts from setup 2 (trend + yearly seasonality).',
+    tryThis: [
+      'Set the Fourier order to 1. One smooth wave cannot show both the quick rise in August and the sudden drop after the Super Bowl.',
+      'Drag “Show waves up to” from 1 to the full order and watch the dashed sum approach the full curve.',
+      'Look at the wave heights: the first few orders carry most of the curve, the high ones only add detail.',
+    ],
+    captions: {
+      waves:
+        'One calendar year of the yearly seasonality. Thick line: the full fitted curve. Dashed: the sum of the first waves only. Thin: the last wave added on its own.',
+      amplitude:
+        'How tall each fitted wave is. A tall wave shapes the curve a lot, a short one only adds a small wiggle. The highlighted bar is the last wave in the dashed sum.',
+      sweep:
+        'Training and validation MAE for 8 Fourier orders. More waves help, but each extra wave helps less than the one before. With 14 years of data the yearly curve is well pinned down, so even order 30 doesn’t overfit here.',
+    },
+    takeaway:
+      'Low orders give a smooth curve, high orders a sharp one. On this data more waves keep helping a little, with diminishing returns: most of the yearly pattern sits in the first few waves. With less history (or a weekly seasonality, which only has 7 distinct days) a high order can overfit, which is what the seasonality prior scale guards against.',
+  },
+  events: {
+    title: 'Events: one effect per day of the window',
+    short: 'Events',
+    intro:
+      'Prophet models special days as holidays. For each event you set a window: how many days before and after the event also get their own effect. Prophet then fits one number per day of the window, learned from every Super Bowl or Draft in the training data, and adds it again on the next one. The holidays prior scale limits how large those effects may get.',
+    base: 'Starts from setup 4 (yearly + weekly + NFL events). Your window replaces the one of the event you pick.',
+    tryThis: [
+      'Look at the Super Bowl’s effects: the biggest one is on the day after the game, not on the game day. In this data the spike shows up on the Monday, every year. Set “Days after” to 0 and watch the event-days MAE get worse.',
+      'Widen the window to 7 days before and 7 after. The outer days are the Sundays before and after the Super Bowl, when there are no games, and they get large negative effects: the window is patching the weekly pattern, which expects a game-day bump on every Sunday.',
+      'Lower the holidays prior scale towards 0.05. The effects shrink, yet the event-days MAE gets better: modest effects carry over better to an event the model hasn’t seen.',
+      'Switch to the Draft. It runs over three days, and its effect is spread over the whole window, peaking the day after the first round.',
+    ],
+    captions: {
+      calendar:
+        'The days around the event in the validation year (data the model never saw). Dots: actual values. Solid line: the prediction with the events modelled. Faint dashed line: the same model without them (setup 3). The shaded band is the event window.',
+      effects:
+        'The fitted effect for each day of the window, added around every Super Bowl or Draft. A negative effect means the rest of the model predicts too much on that day, and the event corrects it. On Super Bowl Sunday that is the weekly pattern’s Sunday bump: the game day itself is lower in this data than a regular-season Sunday.',
+    },
+    takeaway:
+      'An event fixes only the days in its window, which is why the yearly MAE barely notices it while the event-days MAE does. Put the window where the data reacts, which here is the day after the event. A wide window doesn’t stay neutral: its extra days soak up whatever the other blocks get wrong nearby. A smaller prior scale keeps the effects modest, and here that predicts the next event better.',
+  },
+  regressor: {
+    title: 'The season regressor: domain knowledge that may be redundant',
+    short: 'Regressor',
+    intro:
+      'An extra regressor is an input column the model gets for every day. Here it is the NFL season: 1 in the regular season, 0 in the off-season, and values you choose for the preseason and the postseason. Prophet fits one coefficient for it: how many points (or what share of the trend, in multiplicative mode) a regular-season day adds.',
+    base: 'Starts from setup 5 (yearly + weekly + NFL events + season regressor).',
+    tryThis: [
+      'Look at the MAE with and without the regressor. With yearly seasonality on, the regressor adds almost nothing.',
+      'Now switch yearly seasonality off. The regressor suddenly matters a lot: it is the only part of the model that knows when the season is.',
+      'Raise the postseason value above 1. Playoff games draw more interest than regular-season games, but does the MAE agree?',
+    ],
+    captions: {
+      signal:
+        'The last two years: the regressor’s contribution (its value times the fitted coefficient) next to the yearly seasonality. Coloured backgrounds mark the preseason, regular season and postseason. When both lines follow the season, they compete for the same job.',
+    },
+    takeaway:
+      'Domain knowledge only helps if the model doesn’t already have it. The yearly seasonality learns when the season is from the calendar, because the season falls on the same weeks every year. The regressor carries the same information, so it is redundant here. Without yearly seasonality it would be the most useful input in the model.',
+  },
+}
+
+export type BlockId = keyof typeof BLOCKS
+export const BLOCK_IDS = Object.keys(BLOCKS) as BlockId[]
