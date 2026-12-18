@@ -4,7 +4,7 @@ Goal: a browser-only Prophet playground for teaching (self-study + live presenti
 
 ## Status
 
-M1 (scaffold) is done: app shell with hash routes and placeholder pages, theme tokens, the bundled CSV with its loader (`src/sim/data.ts`), and the deploy workflow. M2 (reference data) is done: `src/data/nfl_schedule.json` (calendar shared by Python and TS), `src/data/country_holidays.json`, and real-Prophet fixtures for the setups and edge configs in `src/sim/__fixtures__/`. M3 (engine) is done: `runProphet()` matches real Prophet on all 13 fixtures (forecast within 0.02–0.06 points on average, band width within 0.5%) in 50–300 ms per fit, and runs in a Web Worker. The Model page temporarily shows an engine check. Next: M4 (model workspace).
+M1 (scaffold) is done: app shell with hash routes and placeholder pages, theme tokens, the bundled CSV with its loader (`src/sim/data.ts`), and the deploy workflow. M2 (reference data) is done: `src/data/nfl_schedule.json` (calendar shared by Python and TS), `src/data/country_holidays.json`, and real-Prophet fixtures for the setups and edge configs in `src/sim/__fixtures__/`. M3 (engine) is done: `runProphet()` matches real Prophet on all 13 fixtures (forecast within 0.02–0.06 points on average, band width within 0.5%) in 50–300 ms per fit, and runs in a Web Worker. M4 (model workspace) is done: `src/ui/model/` has the settings panel (guided/advanced, with a notice when hidden advanced settings still apply), metric cards incl. event-days MAE, the experiment log (stored in localStorage, rows can be loaded back), the SVG forecast chart (display window, drag-to-zoom, tooltip, optional in-sample fit) and the decomposition. Charts are hand-rolled SVG (`src/ui/charts/`). Next: M5 (setups + scoreboard).
 
 ## Decisions
 
@@ -95,7 +95,7 @@ The scoreboard shows val MAE, RMSE, event-days MAE, train MAE and the number of 
 
 ## Open questions
 
-- The charting approach: hand-rolled SVG like the siblings, or a small library? Default to SVG unless the forecast chart's zoom/pan gets too costly.
+- ~~The charting approach~~: decided in M4: hand-rolled SVG. The full forecast chart (~7,300 points) redraws fast enough for hover and zoom.
 
 ## Working agreements
 

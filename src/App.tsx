@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { EngineCheck } from './ui/pages/EngineCheck'
+import { ModelPage } from './ui/model/ModelPage'
 import { Home } from './ui/pages/Home'
 import { Placeholder } from './ui/pages/Placeholder'
 import { href, ROUTES, useRoute } from './ui/routes'
@@ -72,9 +72,7 @@ export default function App() {
         {route.id === 'home' ? (
           <Home />
         ) : route.id === 'model' ? (
-          <Placeholder title="Model workspace" milestone="M4">
-            <EngineCheck />
-          </Placeholder>
+          <ModelPage />
         ) : route.id === 'setups' ? (
           <Placeholder title="Setups & scoreboard" milestone="M5" />
         ) : route.id === 'compare' ? (

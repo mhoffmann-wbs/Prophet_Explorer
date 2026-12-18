@@ -1,0 +1,31 @@
+// Texts of the model workspace: page intro, how-to-read captions per decomposition chart, takeaway.
+
+export const MODEL_INTRO = {
+  lead: 'Prophet (by Meta) splits a series into building blocks: a trend, yearly and weekly seasonality, special events and extra regressors. It fits each block and adds them up, which makes its forecasts easy to explain.',
+  tryThis: [
+    'Turn on Weekly, then Model Super Bowls and Model NFL Draft. Watch the MAE and the event-days MAE in “Your experiments”.',
+    'Move Trend flexibility to the far right. Does the forecast start chasing every wiggle? Compare training and validation MAE.',
+    'Scroll down to “Decomposing the NFL cycle” to see each building block on its own.',
+  ],
+}
+
+export const TAKEAWAY =
+  'Prophet shines when you tell it about the domain, but not every piece of domain knowledge helps. The NFL events fix their own few days. The season regressor adds almost nothing, because the yearly seasonality already knows when the season is. The big win is a weekly pattern that depends on the season phase (advanced: Conditional weekly patterns), because game days only matter when there are games.'
+
+/** How to read each decomposition chart. */
+export const DECOMP = {
+  trend:
+    'The long-term level without any seasonality. The trend may change its slope at the changepoints (ticks at the bottom: taller = bigger change, coloured = steeper, grey = flatter). In the forecast it continues with the last slope.',
+  yearly:
+    'The same curve is added every year: how far above or below the trend a day of the year sits. It rises with the preseason in August, stays high through the season and drops after the Super Bowl in February.',
+  weekly:
+    'How much each weekday sits above or below the week’s average. With conditional patterns there is one set of bars per season phase, so you can see that Sundays (and Monday nights) only stand out during the season. In the off-season the week is flat.',
+  regressor:
+    'The season regressor’s contribution over the last two years: the fitted coefficient times the regressor’s value (1 in the regular season, your multipliers in pre- and postseason, 0 in the off-season).',
+  superbowl:
+    'The fitted effect of each day of the Super Bowl window. Prophet learns one number per day offset and adds it on every Super Bowl in the data.',
+  nfl_draft:
+    'The fitted effect of each day of the NFL Draft window, learned from every past draft and added on the next one.',
+  country:
+    'The fitted effect of each public holiday in the window. Most are small, but some coincide with football: Thanksgiving has its traditional NFL games (in the US calendar it gets one of the biggest effects in the model), and New Year’s Day falls in the last regular-season week.',
+}

@@ -1,0 +1,210 @@
+.chart {
+  display: block;
+  overflow: visible;
+  touch-action: none;
+  user-select: none;
+}
+.axis text {
+  fill: var(--text-3);
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+}
+.axis .axis-title {
+  fill: var(--text-2);
+  font-size: 11px;
+}
+.axis .grid {
+  stroke: var(--border);
+  stroke-width: 1;
+  opacity: 0.7;
+}
+.axis .zero {
+  stroke: var(--text-3);
+  stroke-width: 1;
+}
+.axis .tick {
+  stroke: var(--text-3);
+}
+.chart .axis-label {
+  fill: var(--text-3);
+  font-size: 11px;
+}
+
+/* Forecast chart */
+.forecast-chart {
+  position: relative;
+  cursor: crosshair;
+}
+.chart .band {
+  fill: var(--series-band);
+}
+.chart .line-actual {
+  fill: none;
+  stroke: var(--series-actual);
+  stroke-width: 1;
+  opacity: 0.85;
+}
+.chart .line-fit {
+  fill: none;
+  stroke: var(--series-forecast);
+  stroke-width: 1;
+  opacity: 0.7;
+}
+.chart .line-pred {
+  fill: none;
+  stroke: var(--series-forecast);
+  stroke-width: 2;
+  stroke-dasharray: 5 4;
+}
+.chart .truth circle {
+  fill: var(--series-truth);
+  opacity: 0.75;
+}
+.chart .split rect {
+  fill: var(--surface-2);
+  opacity: 0.6;
+}
+.chart .split line {
+  stroke: var(--text-3);
+  stroke-dasharray: 3 3;
+}
+.chart .split text {
+  fill: var(--text-3);
+  font-size: 11px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+.chart .hover line {
+  stroke: var(--text-3);
+  stroke-width: 1;
+}
+.chart .hover text {
+  fill: var(--text);
+  font-size: 12px;
+  font-weight: 600;
+  paint-order: stroke;
+  stroke: var(--surface);
+  stroke-width: 3px;
+}
+.chart .dot-actual {
+  fill: var(--series-truth);
+  stroke: var(--surface);
+  stroke-width: 1.5;
+}
+.chart .dot-pred {
+  fill: var(--series-forecast);
+  stroke: var(--surface);
+  stroke-width: 1.5;
+}
+.chart .brush {
+  fill: var(--accent);
+  opacity: 0.12;
+  stroke: var(--accent);
+}
+.chart-tip {
+  position: absolute;
+  top: 12px;
+  z-index: 2;
+  pointer-events: none;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  box-shadow: var(--shadow);
+  padding: 6px 10px;
+  font-size: 12px;
+  white-space: nowrap;
+}
+.chart-tip .tip-title {
+  font-weight: 600;
+  margin-bottom: 2px;
+}
+.chart-tip td {
+  padding: 0 0 0 10px;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+.chart-tip td:first-child {
+  padding-left: 0;
+  text-align: left;
+}
+
+/* Mini charts (decomposition) */
+.mini-chart {
+  position: relative;
+}
+.chart .marker line {
+  stroke: var(--text-3);
+  stroke-dasharray: 3 3;
+}
+.chart .marker text {
+  fill: var(--text-3);
+  font-size: 10px;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+.chart path.dashed {
+  stroke-dasharray: 5 4;
+}
+.chart .stroke-trend { fill: none; stroke: var(--comp-trend); stroke-width: 2; }
+.chart .stroke-yearly { fill: none; stroke: var(--comp-yearly); stroke-width: 2; }
+.chart .stroke-weekly { fill: none; stroke: var(--comp-weekly); stroke-width: 2; }
+.chart .stroke-events { fill: none; stroke: var(--comp-events); stroke-width: 2; }
+.chart .stroke-regressor { fill: none; stroke: var(--comp-regressor); stroke-width: 2; }
+.chart circle.stroke-trend { fill: var(--comp-trend); }
+.chart circle.stroke-yearly { fill: var(--comp-yearly); }
+.chart circle.stroke-regressor { fill: var(--comp-regressor); }
+.fill-weekly { fill: var(--comp-weekly); background: var(--comp-weekly); }
+.fill-yearly { fill: var(--comp-yearly); background: var(--comp-yearly); }
+.fill-events { fill: var(--comp-events); background: var(--comp-events); }
+.fill-holidays { fill: var(--comp-holidays); background: var(--comp-holidays); }
+.fill-muted { fill: var(--text-3); background: var(--text-3); }
+.chart .bar-hit {
+  fill: transparent;
+}
+.chart g:hover > .bar-hit {
+  fill: var(--surface-2);
+}
+.chart .bar-highlight {
+  fill: var(--accent-soft);
+}
+.chart .cp-ticks line {
+  stroke-width: 2;
+}
+.chart .cp-ticks .up {
+  stroke: var(--comp-trend);
+}
+.chart .cp-ticks .down {
+  stroke: var(--text-3);
+}
+.mini-readout {
+  position: absolute;
+  top: 0;
+  right: 10px;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 2px 10px;
+  max-width: 70%;
+  font-size: 12px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 2px 8px;
+  pointer-events: none;
+}
+.mini-readout .swatch,
+.mini-legend .swatch {
+  display: inline-block;
+  width: 9px;
+  height: 9px;
+  border-radius: 2px;
+}
+.mini-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 14px;
+  font-size: 12px;
+  color: var(--text-2);
+  padding-left: 60px;
+}
