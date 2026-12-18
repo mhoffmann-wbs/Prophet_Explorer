@@ -2,7 +2,9 @@ import type { ReactNode } from 'react'
 import { term } from '../../content/glossary'
 import { configKey, DEFAULT_CONFIG } from '../../sim/config'
 import { COUNTRIES, type Country, type ProphetConfig } from '../../sim/types'
+import { matchSetup, SETUPS } from '../../sim/setups'
 import { Check, Help, Segmented, Slider } from '../controls'
+import { href } from '../routes'
 
 export type Level = 'guided' | 'advanced'
 
@@ -53,6 +55,35 @@ export function SettingsPanel({ config: c, setConfig, level, setLevel }: Props) 
           </button>
         </p>
       )}
+
+      <div className="ctl">
+        <div className="ctl-row">
+          <label className="ctl-label" htmlFor="setup">
+            Start from a setup
+          </label>
+          <Help>
+            Nine ready-made setups, each adding one idea, from a bare trend to the full NFL calendar. Loading one replaces
+            all settings. The <a href={href('setups')}>Setups page</a> scores all nine side by side.
+          </Help>
+        </div>
+        <select
+          id="setup"
+          value={matchSetup(c)?.id ?? ''}
+          onChange={(e) => {
+            const s = SETUPS.find((x) => x.id === e.target.value)
+            if (s) setConfig(structuredClone(s.config))
+          }}
+        >
+          <option value="" disabled>
+            Your own settings
+          </option>
+          {SETUPS.map((s) => (
+            <option key={s.id} value={s.id}>
+              {s.n}. {s.name}
+            </option>
+          ))}
+        </select>
+      </div>
 
       <Group n={1} title="Mode & horizon">
         <Check

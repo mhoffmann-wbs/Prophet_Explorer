@@ -18,6 +18,9 @@ export function Home() {
         <a className="btn primary" href={href('model')}>
           Open the model
         </a>{' '}
+        <a className="btn" href={href('setups')}>
+          Compare nine setups
+        </a>{' '}
         <a className="btn" href={href('data')}>
           Look at the data first
         </a>

@@ -38,6 +38,19 @@ export function isConfig(v: unknown): v is ProphetConfig {
   return sameShape({ ...c, countryHolidays: null }, DEFAULT_CONFIG) && (c.countryHolidays === null || typeof c.countryHolidays === 'string')
 }
 
+/** Where the model workspace keeps its config. */
+export const CONFIG_STORAGE_KEY = 'prophet-explorer:config'
+
+/** Opens the model workspace with this config (used by the setups page). */
+export function openInModel(config: ProphetConfig) {
+  try {
+    localStorage.setItem(CONFIG_STORAGE_KEY, JSON.stringify(config))
+  } catch {
+    /* storage unavailable: the workspace opens with its last config */
+  }
+  window.location.hash = '/model'
+}
+
 const FIT_DELAY_MS = 180
 
 /**

@@ -34,7 +34,7 @@ The **simulation engine** is kept strictly separate from the **UI**, as in the s
   - **Output**: `ProphetConfig` + data → a `FitResult` holding the forecast (`yhat`, bounds, and every component column like Prophet's `predict()`), the changepoints with their deltas, the betas per block, and validation metrics. The UI renders `FitResult`s and never re-implements model logic.
   - `nfl/`: phase flags and NFL-year helpers over `src/data/nfl_schedule.json`. That JSON is the single source of the calendar for both TS and `scripts/nfl.py`, so phase rules must stay identical on both sides.
   - Country holidays come from `src/data/country_holidays.json` (see "Reference data" below).
-  - `setups.ts`: the named setups for the scoreboard and presets.
+  - `setups.ts`: the named setups for the scoreboard and presets, with the same configs as `CONFIGS` in `scripts/export_reference.py` (a test checks this).
 - `runProphet(config)` in `src/sim/prophet.ts` is the entry point. The UI calls it only through `fitProphet()` in `src/sim/client.ts`, which runs it in a **Web Worker** (`worker.ts`) and caches results by `configKey(config)`. View settings (display window, chart zoom) must never trigger a refit, the same rule as the original app.
 - `src/content/`: explanation text per component and the glossary (port the relevant terms from `neural-net-playground/pages/utils/glossary.py`), kept apart from the components that render it.
 - `src/ui/`: the model workspace (settings panel, forecast chart, metrics, decomposition), component inspectors and playgrounds (changepoints, Fourier terms, events, regressor), setups + scoreboard, A/B compare, the data explorer page and the presenter bar.
@@ -49,4 +49,4 @@ The **simulation engine** is kept strictly separate from the **UI**, as in the s
 
 ### The setups are the teaching backbone
 
-Each named setup shows one idea (events fix their own days, the season regressor is redundant with yearly seasonality, season-dependent weekly patterns are the big win, too much trend flexibility hurts on unseen data). The story and its numbers are in `PLAN.md` under "Setups". `reference.test.ts` asserts it on real Prophet, and `src/sim/setups.test.ts` (M5) will assert it on the TS engine. When you tune the engine, the data or the setups, keep it passing. If the story stops holding, change the setups, not the engine.
+Each named setup shows one idea (events fix their own days, the season regressor is redundant with yearly seasonality, season-dependent weekly patterns are the big win, too much trend flexibility hurts on unseen data). The story and its numbers are in `PLAN.md` under "Setups". `reference.test.ts` asserts it on real Prophet, and `src/sim/setups.test.ts` asserts it on the TS engine (both use `assertSetupStory` in `testkit.ts`). When you tune the engine, the data or the setups, keep it passing. If the story stops holding, change the setups, not the engine.

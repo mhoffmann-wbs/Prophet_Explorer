@@ -11,7 +11,7 @@ import { useExperiments } from './experiments'
 import { ForecastChart } from './ForecastChart'
 import { MetricCards } from './MetricCards'
 import { SettingsPanel, type Level } from './SettingsPanel'
-import { isConfig, useFit, useStored } from './state'
+import { CONFIG_STORAGE_KEY, isConfig, useFit, useStored } from './state'
 import './model.css'
 
 /** Display window: a view setting only, so changing it never refits. */
@@ -38,7 +38,7 @@ function viewRange(view: View, r: FitResult): [number, number] {
 }
 
 export function ModelPage() {
-  const [config, setConfig] = useStored('prophet-explorer:config', DEFAULT_CONFIG, isConfig)
+  const [config, setConfig] = useStored(CONFIG_STORAGE_KEY, DEFAULT_CONFIG, isConfig)
   const [level, setLevel] = useStored<Level>('prophet-explorer:level', 'guided', (v) => v === 'guided' || v === 'advanced')
   const [view, setView] = useState<View>({ kind: 'full' })
   const [showFit, setShowFit] = useState(false)

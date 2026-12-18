@@ -3,6 +3,7 @@
 export const MODEL_INTRO = {
   lead: 'Prophet (by Meta) splits a series into building blocks: a trend, yearly and weekly seasonality, special events and extra regressors. It fits each block and adds them up, which makes its forecasts easy to explain.',
   tryThis: [
+    'Go through “Start from a setup” from 1 to 9: each setup adds one idea. The Setups page scores all nine side by side.',
     'Turn on Weekly, then Model Super Bowls and Model NFL Draft. Watch the MAE and the event-days MAE in “Your experiments”.',
     'Move Trend flexibility to the far right. Does the forecast start chasing every wiggle? Compare training and validation MAE.',
     'Scroll down to “Decomposing the NFL cycle” to see each building block on its own.',

@@ -1,11 +1,15 @@
 // Shared helpers for engine tests: fits are cached, so each fixture config is fitted once per test run.
+import { describe, expect, it } from 'vitest'
 import { FIXTURES, type Fixture } from './__fixtures__'
 import { loadNflTrends } from './data'
 import { buildSpec, designMatrix } from './features'
 import { makeObjective, type FitInput } from './fit'
 import { phaseOf } from './nfl/calendar'
 import { changepointRows, runProphet } from './prophet'
+import { SETUPS } from './setups'
 import type { FitResult, ProphetConfig } from './types'
+
+const SETUP_IDS = SETUPS.map((s) => s.id)
 
 const cache = new Map<string, FitResult>()
 
@@ -50,4 +54,44 @@ export function objectiveAtBoth(f: Fixture): { prophet: number; ours: number } {
   const r = fitFixture(f)
   const ours = [r.params.k, r.params.m, ...r.params.delta, ...r.params.beta, Math.log(r.params.sigmaObs)]
   return { prophet: objective(Float64Array.from(theirs), g), ours: objective(Float64Array.from(ours), g) }
+}
+
+/** Validation metrics per setup id: real Prophet's (reference.test.ts) or the TS engine's (setups.test.ts). */
+export type SetupScores = (id: string) => { mae: number; eventMae: number }
+
+/** The scoreboard story of PLAN.md ("Setups"). Both test files assert the same claims, on different numbers. */
+export function assertSetupStory(label: string, scores: SetupScores) {
+  const mae = (id: string) => scores(id).mae
+  const eventMae = (id: string) => scores(id).eventMae
+
+  describe(`setup story on ${label} (365 validation days)`, () => {
+    it('each basic building block lowers the validation MAE', () => {
+      expect(mae('setup-2-yearly')).toBeLessThan(mae('setup-1-trend-only') - 3)
+      expect(mae('setup-3-weekly')).toBeLessThan(mae('setup-2-yearly') - 0.5)
+    })
+
+    it('NFL events barely move the yearly MAE but fix the days around the events', () => {
+      expect(mae('setup-4-events')).toBeLessThan(mae('setup-3-weekly'))
+      expect(mae('setup-3-weekly') - mae('setup-4-events')).toBeLessThan(0.3)
+      expect(eventMae('setup-4-events')).toBeLessThan(eventMae('setup-3-weekly') - 1.5)
+    })
+
+    it('the season regressor adds nothing: yearly seasonality already knows the season', () => {
+      expect(Math.abs(mae('setup-5-regressor') - mae('setup-4-events'))).toBeLessThan(0.1)
+    })
+
+    it('weekly patterns that depend on the season phase are the biggest domain win', () => {
+      expect(mae('setup-6-conditional-weekly')).toBeLessThan(mae('setup-4-events') - 1)
+      expect(mae('setup-7-full-calendar')).toBeLessThan(mae('setup-6-conditional-weekly'))
+    })
+
+    it('multiplicative seasonality is the best setup', () => {
+      const best = SETUP_IDS.reduce((a, b) => (mae(b) < mae(a) ? b : a))
+      expect(best).toBe('setup-8-multiplicative')
+    })
+
+    it('a very flexible trend does worse on unseen data', () => {
+      expect(mae('setup-9-over-flexible')).toBeGreaterThan(mae('setup-4-events') + 0.3)
+    })
+  })
 }
