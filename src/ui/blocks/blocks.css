@@ -111,9 +111,6 @@
 .swatch.key-now { background: var(--accent); width: 2px; }
 .swatch.key-cp { background: var(--comp-trend); width: 2px; }
 .swatch.key-window { background: color-mix(in srgb, var(--comp-events) 25%, transparent); }
-.swatch.key-pre { background: var(--phase-pre); border: 1px solid var(--border); }
-.swatch.key-regular { background: var(--phase-reg); border: 1px solid var(--border); }
-.swatch.key-post { background: var(--phase-post); border: 1px solid var(--border); }
 .chart .stroke-none { fill: none; stroke: none; }
 .chart .cp-used { stroke: var(--comp-trend); stroke-width: 1.5; opacity: 0.8; }
 

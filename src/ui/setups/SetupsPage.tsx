@@ -6,6 +6,8 @@ import type { FitResult } from '../../sim/types'
 import { linear, niceTicks } from '../charts/scale'
 import { useWidth } from '../charts/useWidth'
 import { Help } from '../controls'
+import { usePresenting } from '../present/context'
+import { PresenterBar, PresenterStat } from '../present/PresenterBar'
 import { ForecastChart } from '../model/ForecastChart'
 import { openInModel } from '../model/state'
 import { compareHref, href } from '../routes'
@@ -34,8 +36,11 @@ export function SetupsPage({ param }: { param?: string }) {
   const selected = setupById(param ?? '') ?? SETUPS[0]
   const { results, error, done } = useScoreboard(param)
   const best = done === SETUPS.length ? bestId(results) : undefined
+  const presenting = usePresenting()
 
   return (
+    <>
+    {presenting && <SetupsBar setup={selected} results={results} />}
     <div className="setups-page">
       <details className="intro card" open>
         <summary>
@@ -83,6 +88,32 @@ export function SetupsPage({ param }: { param?: string }) {
         <b>Takeaway.</b> {SETUPS_TAKEAWAY}
       </blockquote>
     </div>
+    </>
+  )
+}
+
+/** Presenter: ◀ ▶ walk through the nine setups, with each one's lesson and its numbers against the setup it builds on. */
+function SetupsBar({ setup: s, results }: { setup: Setup; results: Results }) {
+  const text = SETUP_TEXT[s.id]
+  const r = results[s.id]?.metrics
+  const base = s.builds ? results[s.builds]?.metrics : undefined
+  const builds = s.builds ? setupById(s.builds) : undefined
+  return (
+    <PresenterBar
+      index={SETUPS.indexOf(s)}
+      count={SETUPS.length}
+      tour="Setups"
+      title={`${s.n}. ${s.name}`}
+      say={text.lesson}
+      lookAt={text.lookAt}
+      stats={
+        <>
+          <PresenterStat label={builds ? `MAE (vs. setup ${builds.n})` : 'MAE'} value={r?.mae} delta={r && base ? r.mae! - base.mae! : undefined} />
+          <PresenterStat label={builds ? `Event-days MAE (vs. ${builds.n})` : 'Event-days MAE'} value={r?.eventMae} delta={r && base ? r.eventMae! - base.eventMae! : undefined} />
+        </>
+      }
+      go={(k) => SETUPS[k] && select(SETUPS[k].id)}
+    />
   )
 }
 

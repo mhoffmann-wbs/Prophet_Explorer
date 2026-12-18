@@ -1,5 +1,5 @@
 import { useEffect, useState, type ReactNode } from 'react'
-import { COMPARE_CAPTIONS, COMPARE_INTRO, COMPARE_TAKEAWAY, DEFAULT_PAIR, PAIRS, SETTING_LABEL, settingActive, settingValue } from '../../content/compare'
+import { COMPARE_CAPTIONS, COMPARE_INTRO, COMPARE_PRESENT_START, COMPARE_TAKEAWAY, DEFAULT_PAIR, PAIRS, SETTING_LABEL, settingActive, settingValue } from '../../content/compare'
 import { term } from '../../content/glossary'
 import { DEFAULT_CONFIG } from '../../sim/config'
 import { changedPaths, matchSetup, SETUPS, setupById } from '../../sim/setups'
@@ -7,6 +7,8 @@ import type { FitResult, ProphetConfig } from '../../sim/types'
 import { BarChart, LineChart, type BarGroup } from '../charts/MiniCharts'
 import { areaPath, bisect, formatDay } from '../charts/scale'
 import { Help } from '../controls'
+import { usePresenting } from '../present/context'
+import { PresenterBar, PresenterStat } from '../present/PresenterBar'
 import { describeConfig } from '../model/experiments'
 import { SettingsPanel, type Level } from '../model/SettingsPanel'
 import { isConfig, loadModelConfig, openInModel, useFit, useStored } from '../model/state'
@@ -83,8 +85,30 @@ export function ComparePage({ param }: { param?: string }) {
   const ready = ra && rb && aligned(ra, rb)
   const pending = fa.pending || fb.pending
   const error = fa.error ?? fb.error
+  const presenting = usePresenting()
+  const pair = PAIRS[activePair]
 
   return (
+    <>
+    {presenting && (
+      <PresenterBar
+        index={activePair}
+        count={PAIRS.length}
+        tour="A/B compare"
+        title={pair && `${setupById(pair.a)!.n} vs ${setupById(pair.b)!.n}: ${pair.title}`}
+        say={pair ? pair.question : COMPARE_PRESENT_START}
+        lookAt={pair?.lookAt}
+        stats={
+          pair && (
+            <>
+              <PresenterStat label={`A: setup ${setupById(pair.a)!.n} MAE`} value={ready ? ra.metrics.mae : undefined} />
+              <PresenterStat label={`B: setup ${setupById(pair.b)!.n} MAE`} value={ready ? rb.metrics.mae : undefined} delta={ready ? rb.metrics.mae! - ra.metrics.mae! : undefined} />
+            </>
+          )
+        }
+        go={loadPair}
+      />
+    )}
     <div className="compare-page">
       <details className="intro card" open>
         <summary>
@@ -143,6 +167,7 @@ export function ComparePage({ param }: { param?: string }) {
         <b>Takeaway.</b> {COMPARE_TAKEAWAY}
       </blockquote>
     </div>
+    </>
   )
 }
 

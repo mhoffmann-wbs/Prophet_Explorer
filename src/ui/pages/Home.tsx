@@ -25,6 +25,11 @@ export function Home() {
           Look at the data first
         </a>
       </p>
+      <p className="muted small">
+        Presenting to a class? Press <b>📽 Present</b> at the top: the type gets larger and every page gets a Step-by-Step bar.
+        Use ◀ ▶, the arrow keys or a presentation clicker to build the model block by block, tour the data, or walk through
+        the setups.
+      </p>
     </div>
   )
 }

@@ -144,3 +144,7 @@ export const COMPARE_CAPTIONS = {
 
 export const COMPARE_TAKEAWAY =
   'Compare one change at a time. When two models differ in a single setting, the difference in their errors is that setting’s effect, and “Where B wins” shows when in the year it pays off. A better MAE can come from a few big wins (game days, events) or from many small ones, and two models with the same MAE can split the forecast into very different building blocks.'
+
+/** Presenter bar, when the two sides are not one of the suggested pairs. */
+export const COMPARE_PRESENT_START =
+  'Two models, the same data, the same held-out days: every difference comes from the settings that differ. ▶ loads the suggested comparisons one by one, in the order of the setup story.'

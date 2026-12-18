@@ -3,8 +3,11 @@ import { MODEL_INTRO, TAKEAWAY } from '../../content/model'
 import { term } from '../../content/glossary'
 import { DEFAULT_CONFIG } from '../../sim/config'
 import { fromDay, toDay } from '../../sim/data'
+import { TOUR_STEPS } from '../../sim/tour'
 import type { FitResult } from '../../sim/types'
 import { Help } from '../controls'
+import { usePresenting } from '../present/context'
+import { ModelTourBar } from '../present/ModelTourBar'
 import { Decomposition } from './Decomposition'
 import { ExperimentLog } from './ExperimentLog'
 import { useExperiments } from './experiments'
@@ -44,8 +47,19 @@ export function ModelPage() {
   const [showFit, setShowFit] = useState(false)
   const { result, pending, error } = useFit(config)
   const experiments = useExperiments(result)
+  const presenting = usePresenting()
+  // Presenter walk-through: -1 = not started. A step loads its config and shows the last 3 years (the validation year large).
+  const [step, setStep] = useStored('prophet-explorer:tour-step', -1, (v) => Number.isInteger(v) && (v as number) >= -1 && (v as number) < TOUR_STEPS.length)
+  const goStep = (k: number) => {
+    if (k < 0 || k >= TOUR_STEPS.length) return
+    setStep(k)
+    setConfig(structuredClone(TOUR_STEPS[k].config))
+    setView({ kind: '3y' })
+  }
 
   return (
+    <>
+    {presenting && <ModelTourBar step={step} go={goStep} config={config} />}
     <div className="model-page">
       <SettingsPanel config={config} setConfig={setConfig} level={level} setLevel={setLevel} />
 
@@ -100,6 +114,7 @@ export function ModelPage() {
         )}
       </div>
     </div>
+    </>
   )
 }
 

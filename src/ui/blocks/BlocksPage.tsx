@@ -2,6 +2,8 @@ import type { ReactNode } from 'react'
 import { BLOCK_IDS, BLOCKS, BLOCKS_INTRO, type BlockId } from '../../content/blocks'
 import type { FitResult } from '../../sim/types'
 import { Help } from '../controls'
+import { usePresenting } from '../present/context'
+import { PresenterBar } from '../present/PresenterBar'
 import { href } from '../routes'
 import { ChangepointsPlayground } from './ChangepointsPlayground'
 import { EventsPlayground } from './EventsPlayground'
@@ -19,7 +21,28 @@ const PLAYGROUNDS: Record<BlockId, () => ReactNode> = {
 
 export function BlocksPage({ param }: { param?: string }) {
   const id: BlockId = BLOCK_IDS.includes(param as BlockId) ? (param as BlockId) : 'changepoints'
+  const presenting = usePresenting()
+  const text = BLOCKS[id]
   return (
+    <>
+    {presenting && (
+      <PresenterBar
+        index={BLOCK_IDS.indexOf(id)}
+        count={BLOCK_IDS.length}
+        tour="Building blocks"
+        title={text.title}
+        say={text.intro}
+        lookLabel="Try this:"
+        lookAt={
+          <ol>
+            {text.tryThis.map((t) => (
+              <li key={t}>{t}</li>
+            ))}
+          </ol>
+        }
+        go={(k) => BLOCK_IDS[k] && (window.location.hash = href('blocks', BLOCK_IDS[k]))}
+      />
+    )}
     <div className="blocks-page">
       <nav className="block-tabs" aria-label="Building blocks">
         {BLOCK_IDS.map((b) => (
@@ -32,6 +55,7 @@ export function BlocksPage({ param }: { param?: string }) {
       {/* key: each playground starts from its own defaults when you switch. */}
       <div key={id}>{PLAYGROUNDS[id]()}</div>
     </div>
+    </>
   )
 }
 

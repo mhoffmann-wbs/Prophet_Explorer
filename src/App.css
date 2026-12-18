@@ -61,6 +61,10 @@
 .swatch.comp-events { background: var(--comp-events); }
 .swatch.comp-holidays { background: var(--comp-holidays); }
 .swatch.comp-regressor { background: var(--comp-regressor); }
+/* NFL season phases (shading keys) */
+.swatch.key-pre { background: var(--phase-pre); border: 1px solid var(--border); }
+.swatch.key-regular { background: var(--phase-reg); border: 1px solid var(--border); }
+.swatch.key-post { background: var(--phase-post); border: 1px solid var(--border); }
 .top-actions {
   display: flex;
   gap: 6px;

@@ -1,0 +1,97 @@
+/* The Step-by-Step bar (presenter mode). Sticky, so the narration stays visible while scrolling to a chart. */
+.presenter-bar {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 12px 14px;
+  border-left: 4px solid var(--accent);
+  box-shadow: var(--shadow), 0 4px 14px rgb(0 0 0 / 0.08);
+}
+.presenter-bar > .btn {
+  font-size: 22px;
+  min-width: 56px;
+  align-self: stretch;
+}
+.presenter-body {
+  flex: 1;
+  min-width: 0;
+}
+.presenter-body p {
+  margin: 0;
+}
+.presenter-step {
+  font-size: 12px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--accent);
+}
+.presenter-title {
+  color: var(--text);
+  text-transform: none;
+  letter-spacing: 0;
+  font-size: 14px;
+}
+.presenter-say {
+  margin-top: 3px !important;
+  font-size: 19px;
+  line-height: 1.38;
+}
+.presenter-look {
+  margin-top: 5px;
+  font-size: 15px;
+  color: var(--text-2);
+}
+.presenter-look ol {
+  margin: 2px 0 0;
+  padding-left: 22px;
+}
+.presenter-note {
+  margin-top: 5px !important;
+  font-size: 13px;
+  color: var(--warn);
+}
+.presenter-stats {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 150px;
+}
+.presenter-stat {
+  display: flex;
+  flex-direction: column;
+}
+.presenter-stat b {
+  font-size: 24px;
+  font-variant-numeric: tabular-nums;
+}
+.presenter-stat .delta {
+  font-size: 14px;
+}
+
+@media (max-width: 800px) {
+  .presenter-bar {
+    flex-wrap: wrap;
+  }
+  .presenter-body {
+    flex-basis: 100%;
+    order: -1;
+  }
+  .presenter-stats {
+    flex-direction: row;
+    flex: 1;
+  }
+}
+
+/* The page intros move into the bar's narration while presenting, so the charts get the room. */
+:root[data-present='true'] .intro {
+  display: none;
+}
+
+/* The A/B page's question and "look at" text are in the bar while presenting. */
+:root[data-present='true'] .pair-text {
+  display: none;
+}

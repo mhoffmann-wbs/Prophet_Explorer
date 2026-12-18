@@ -1,10 +1,11 @@
 import { useEffect, useState } from 'react'
 import { ModelPage } from './ui/model/ModelPage'
 import { Home } from './ui/pages/Home'
-import { Placeholder } from './ui/pages/Placeholder'
 import { SetupsPage } from './ui/setups/SetupsPage'
 import { BlocksPage } from './ui/blocks/BlocksPage'
 import { ComparePage } from './ui/compare/ComparePage'
+import { DataPage } from './ui/data/DataPage'
+import { PresenterContext } from './ui/present/context'
 import { href, ROUTES, useRoute } from './ui/routes'
 import './App.css'
 
@@ -48,7 +49,7 @@ export default function App() {
             className={'btn' + (presenter.on ? ' active' : '')}
             onClick={presenter.toggle}
             aria-pressed={presenter.on}
-            title="Presenter mode: larger type and step-by-step ◀ ▶ (arrow keys)"
+            title="Presenter mode: larger type, and a Step-by-Step bar on every page (◀ ▶, arrow keys or a clicker)"
           >
             📽 Present
           </button>
@@ -72,6 +73,7 @@ export default function App() {
       </nav>
 
       <main className="page">
+        <PresenterContext.Provider value={presenter.on}>
         {route.id === 'home' ? (
           <Home />
         ) : route.id === 'model' ? (
@@ -83,8 +85,9 @@ export default function App() {
         ) : route.id === 'compare' ? (
           <ComparePage param={route.param} />
         ) : (
-          <Placeholder title="NFL search interest data" milestone="M8" />
+          <DataPage />
         )}
+        </PresenterContext.Provider>
       </main>
     </div>
   )
@@ -111,7 +114,7 @@ function useTheme() {
   return { dark, toggle: () => setDark((d) => !d) }
 }
 
-/** Presenter mode: larger type everywhere, plus ◀ ▶ stepping through the model's building blocks. */
+/** Presenter mode: larger type everywhere, plus the Step-by-Step bar on each page (src/ui/present/). */
 function usePresenter() {
   const [on, setOn] = useState(() => {
     try {

@@ -1,0 +1,239 @@
+.data-page {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+}
+.data-page .intro ol {
+  margin: 0 0 4px;
+  padding-left: 22px;
+}
+.data-page .caption {
+  font-size: 12.5px;
+  margin: 6px 0 0;
+}
+.data-lead {
+  margin: 0 0 8px;
+}
+
+/* Date range */
+.range-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 14px;
+  padding: 10px 14px;
+}
+.range-presets {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+/* Tabs inside the card */
+.data-card {
+  padding: 4px 16px 14px;
+  min-width: 0;
+}
+.data-tabs {
+  display: flex;
+  gap: 2px;
+  border-bottom: 1px solid var(--border);
+  margin-bottom: 12px;
+  overflow-x: auto;
+}
+.data-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 20px;
+  margin-bottom: 8px;
+}
+.data-controls > * {
+  margin: 0;
+}
+
+/* Series chart */
+.chart .line-data {
+  fill: none;
+  stroke: var(--series-forecast);
+  stroke-width: 1.1;
+}
+.chart .line-data.thick {
+  stroke-width: 2;
+}
+.chart .event-mark line {
+  stroke: var(--comp-events);
+  stroke-width: 1.2;
+  stroke-dasharray: 4 3;
+  opacity: 0.85;
+}
+.chart .event-mark.draft line {
+  stroke-dasharray: 1 3;
+}
+.chart .event-mark text {
+  fill: var(--comp-events);
+  font-size: 10px;
+  font-weight: 600;
+}
+.key-line.data {
+  border-top-color: var(--series-forecast);
+}
+.key-line.event {
+  border-top: 2px dashed var(--comp-events);
+}
+.chart-foot .swatch {
+  display: inline-block;
+  width: 12px;
+  height: 12px;
+}
+
+/* Year over year */
+.chart .yoy-other {
+  fill: none;
+  stroke: var(--text-3);
+  stroke-width: 1;
+  opacity: 0.45;
+}
+.chart .yoy-avg {
+  fill: none;
+  stroke: var(--text);
+  stroke-width: 2;
+  stroke-dasharray: 6 4;
+}
+.chart .yoy-hl {
+  fill: none;
+  stroke-width: 2.5;
+}
+.yoy-c0 { stroke: var(--series-forecast); background: var(--series-forecast); }
+.yoy-c1 { stroke: var(--series-b); background: var(--series-b); }
+.yoy-c2 { stroke: var(--comp-weekly); background: var(--comp-weekly); }
+.yoy-c3 { stroke: var(--comp-yearly); background: var(--comp-yearly); }
+.yoy-c4 { stroke: var(--comp-regressor); background: var(--comp-regressor); }
+.yoy-c5 { stroke: var(--comp-events); background: var(--comp-events); }
+.yoy-off { background: var(--text-3); opacity: 0.45; }
+.yoy-avg-key { background: var(--text); }
+.season-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  margin-top: 8px;
+}
+.season-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text-2);
+  border-radius: 999px;
+  padding: 2px 10px;
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+.season-chip.on {
+  border-color: var(--accent);
+  color: var(--text);
+  background: var(--accent-soft);
+}
+.season-chip .swatch {
+  display: inline-block;
+  width: 9px;
+  height: 9px;
+}
+.link-btn {
+  border: none;
+  background: none;
+  color: var(--accent);
+  padding: 2px 4px;
+  cursor: pointer;
+}
+.level-chart {
+  margin-top: 22px;
+}
+.level-chart h3 {
+  margin: 0 0 6px;
+  font-size: 15px;
+}
+.chart .bar.fill-level {
+  fill: var(--comp-trend);
+}
+
+/* Table */
+.table-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 16px;
+  margin-bottom: 8px;
+}
+.table-head .data-lead {
+  margin: 0;
+}
+.table-scroll {
+  overflow-x: auto;
+}
+.data-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+.data-table th {
+  text-align: left;
+  font-weight: 600;
+  color: var(--text-2);
+  border-bottom: 1px solid var(--border);
+  padding: 5px 10px 5px 0;
+  white-space: nowrap;
+}
+.data-table td {
+  padding: 3px 10px 3px 0;
+  border-bottom: 1px solid var(--surface-2);
+  white-space: nowrap;
+}
+.data-table .num {
+  text-align: right;
+  padding-right: 24px;
+}
+.phase-cell.pre { box-shadow: inset 3px 0 var(--comp-yearly); padding-left: 8px; }
+.phase-cell.regular { box-shadow: inset 3px 0 var(--comp-weekly); padding-left: 8px; }
+.phase-cell.post { box-shadow: inset 3px 0 var(--comp-events); padding-left: 8px; }
+.phase-cell.off { padding-left: 8px; color: var(--text-3); }
+.pager {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+/* About */
+.about {
+  max-width: 900px;
+}
+.about h3 {
+  margin: 8px 0 6px;
+  font-size: 16px;
+}
+.about-points {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 10px;
+  margin: 10px 0 18px;
+}
+.about-points div {
+  border-left: 3px solid var(--accent);
+  padding: 2px 0 2px 10px;
+}
+.about-points dt {
+  font-weight: 600;
+}
+.about-points dd {
+  margin: 2px 0 0;
+  color: var(--text-2);
+}
+.calendar-table td:first-child {
+  font-weight: 600;
+}
