@@ -32,8 +32,8 @@ The **simulation engine** is kept strictly separate from the **UI**, as in the s
   - **Fit**: MAP estimate of Prophet's Stan model (Laplace prior on changepoint deltas, normal priors on seasonality/holiday/regressor betas, half-normal on noise), done with L-BFGS and analytic gradients. Linear and logistic growth (cap/floor), additive and multiplicative modes.
   - **Uncertainty**: Prophet's interval logic (simulated future changepoints from the fitted deltas plus observation noise). It uses a **seeded** RNG, so the same config always draws the same band.
   - **Output**: `ProphetConfig` + data → a `FitResult` holding the forecast (`yhat`, bounds, and every component column like Prophet's `predict()`), the changepoints with their deltas, the betas per block, and validation metrics. The UI renders `FitResult`s and never re-implements model logic.
-  - `nfl/`: the NFL calendar (draft, preseason, regular season, postseason, Super Bowl dates per season) and the phase flags, ported from `nfl_schedule.py`.
-  - `holidays/`: country holiday calendars as static data (see "Reference data" below).
+  - `nfl/`: phase flags and NFL-year helpers over `src/data/nfl_schedule.json`. That JSON is the single source of the calendar for both TS and `scripts/nfl.py`, so phase rules must stay identical on both sides.
+  - Country holidays come from `src/data/country_holidays.json` (see "Reference data" below).
   - `setups.ts`: the named setups for the scoreboard and presets.
 - Fits run in a **Web Worker** and are cached by the model-relevant part of the config. View settings (display window, chart zoom) must never trigger a refit, the same rule as the original app.
 - `src/content/`: explanation text per component and the glossary (port the relevant terms from `neural-net-playground/pages/utils/glossary.py`), kept apart from the components that render it.
@@ -41,11 +41,12 @@ The **simulation engine** is kept strictly separate from the **UI**, as in the s
 
 ### Reference data and fidelity
 
-- `scripts/` holds Python helpers that are run by hand, never at build time:
-  - `export_reference.py` fits **real** Prophet on a handful of configs and writes their forecasts and components to `src/sim/__fixtures__/`.
-  - `export_holidays.py` dumps the `holidays` package's calendars (which Prophet's `add_country_holidays` uses) for the supported countries and years to JSON.
-- Fidelity tests compare the TS engine against those fixtures with tolerances (forecast close to Prophet's, components with the same shape). If a test drifts, fix the engine. Don't loosen the tolerance without saying why.
+`scripts/` holds Python helpers that are run by hand, never at build time or in CI. Set up with `uv venv --python 3.12 .venv && uv pip install --python .venv/bin/python -r scripts/requirements.txt`, and run them from `scripts/` (e.g. `../.venv/bin/python export_reference.py setup-4`, where the optional args filter config ids).
+
+- `export_reference.py` fits **real** Prophet (pinned 1.6.0) on the setups and edge configs and writes one JSON each to `src/sim/__fixtures__/`. A fixture holds the config (the same camelCase shape as the TS `ProphetConfig`), Prophet's scaling, the fitted params with beta column names, the metrics, and every 3rd forecast row with all component columns. Its `build_model()` is the reference for how a config maps onto Prophet calls. Tests load the fixtures via `src/sim/__fixtures__/index.ts`.
+- `export_holidays.py` dumps `prophet.make_holidays` calendars (2009–2030) for the 7 supported countries.
+- `src/sim/reference.test.ts` asserts the setup story on the real-Prophet numbers. The engine's fidelity tests (M3) compare against the same fixtures with tolerances. If one drifts, fix the engine, and don't loosen the tolerance without saying why. After changing a config in the script, regenerate its fixture.
 
 ### The setups are the teaching backbone
 
-Each named setup shows one idea (domain events help, the season regressor helps, too much trend flexibility overfits, etc.). `src/sim/setups.test.ts` asserts the scoreboard's story on the default validation window. When you tune the engine, the data or the setups, keep it passing. If the story stops holding, change the setups, not the engine.
+Each named setup shows one idea (events fix their own days, the season regressor is redundant with yearly seasonality, season-dependent weekly patterns are the big win, too much trend flexibility hurts on unseen data). The story and its numbers are in `PLAN.md` under "Setups". `reference.test.ts` asserts it on real Prophet, and `src/sim/setups.test.ts` (M5) will assert it on the TS engine. When you tune the engine, the data or the setups, keep it passing. If the story stops holding, change the setups, not the engine.

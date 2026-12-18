@@ -4,7 +4,7 @@ Goal: a browser-only Prophet playground for teaching (self-study + live presenti
 
 ## Status
 
-M1 (scaffold) is done: app shell with hash routes and placeholder pages, theme tokens, the bundled CSV with its loader (`src/sim/data.ts`), and the deploy workflow. Next: M2 (reference data).
+M1 (scaffold) is done: app shell with hash routes and placeholder pages, theme tokens, the bundled CSV with its loader (`src/sim/data.ts`), and the deploy workflow. M2 (reference data) is done: `src/data/nfl_schedule.json` (calendar shared by Python and TS), `src/data/country_holidays.json`, and real-Prophet fixtures for the setups and edge configs in `src/sim/__fixtures__/`. Next: M3 (engine).
 
 ## Decisions
 
@@ -44,24 +44,29 @@ The original adds yearly seasonality manually (period 365.25, with Prophet's bui
 
 Fit budget: one fit on the full daily series should finish in well under a second on a laptop. The scoreboard fits every setup, so run those fits in the worker with progress feedback.
 
-## Setups (draft: verify with real Prophet before freezing)
+## Setups
 
-Planned order of the story on the default 365-day validation window:
+Measured with real Prophet 1.6.0 on the 365-day validation window (`scripts/export_reference.py`, asserted in `src/sim/reference.test.ts`). Event-days MAE = validation days within ±3 days of a Super Bowl or Draft.
 
-1. **Trend only**: no seasonality, which shows what the trend alone captures.
-2. **Plain Prophet**: + yearly (the original preset 1).
-3. **+ Weekly**: game days.
-4. **+ NFL events**: Super Bowl + Draft (the original preset 2).
-5. **+ Season regressor** (the original preset 3).
-6. **Full NFL calendar**: + conditional weekly per season phase, plus pre/post multipliers.
-7. **Over-flexible trend**: setup 5 with flexibility 0.5, so it fits training better and validation worse.
-8. **Multiplicative**: setup 5 in multiplicative mode.
+| # | Setup | Val MAE | Event-days MAE | Train MAE | Lesson |
+|---|---|---|---|---|---|
+| 1 | Trend only | 11.55 | 8.95 | 7.66 | the trend alone misses the season |
+| 2 | + Yearly | 7.37 | 4.66 | 5.33 | the season repeats every year |
+| 3 | + Weekly | 6.69 | 5.12 | 5.33 | game days |
+| 4 | + NFL events (Super Bowl, Draft) | 6.58 | **3.02** | 5.25 | events fix their own days; the yearly MAE hides it |
+| 5 | + Season regressor | 6.58 | 3.63 | 5.24 | **redundant**: yearly seasonality already knows when the season is |
+| 6 | Conditional weekly (in/off season) + events | 4.93 | 3.00 | 2.98 | the weekly pattern depends on the phase: the biggest domain win |
+| 7 | Full NFL calendar (+ pre/post weekly, regressor 0.3/1.5) | 4.64 | 2.58 | 2.69 | |
+| 8 | Full calendar, multiplicative | **3.66** | 2.21 | 2.39 | seasonal swings scale with the level: the best setup |
+| 9 | Over-flexible trend (setup 4, flexibility 0.5, range 0.95) | 7.12 | 3.81 | 5.23 | more flexibility doesn't help on unseen data |
 
-The scoreboard shows MAE / RMSE per setup, the number of fitted parameters, and the train vs. validation error, so overfitting is visible. Run `scripts/export_reference.py` on these setups first. If real Prophet doesn't tell this story, reorder or change the setups.
+The scoreboard shows val MAE, RMSE, event-days MAE, train MAE and the number of fitted parameters. Two things change compared with the original app:
+- **Event-days MAE** becomes a metric card next to MAE / RMSE. Without it, events look useless.
+- The original takeaway ("events and the season regressor are worth more than tweaking") needs rewording. The regressor is a lesson in redundancy, not a win. The real domain win is the season-dependent weekly pattern.
 
 ## Views (`src/ui/`)
 
-- **Model workspace** (main page): settings panel, metric cards (MAE / RMSE / validation days in validation mode; peak, YoY trend growth or saturation headroom, season bonus in forecast mode), the forecast chart (training line, ground-truth points, dashed prediction, uncertainty band, tooltip with actual / predicted / delta / % error), and the experiment log (last 10 runs, best MAE highlighted, a warning to compare only equal validation windows).
+- **Model workspace** (main page): settings panel, metric cards (MAE / RMSE / event-days MAE / validation days in validation mode; peak, YoY trend growth or saturation headroom, season bonus in forecast mode), the forecast chart (training line, ground-truth points, dashed prediction, uncertainty band, tooltip with actual / predicted / delta / % error), and the experiment log (last 10 runs, best MAE highlighted, a warning to compare only equal validation windows).
 - **Decomposition**: trend, yearly curve (Jan–Dec), weekly bars (grouped per season phase when conditional), regressor impact, and the event components zoomed to the first Super Bowl / Draft inside the validation or forecast window (with the "increase the horizon" hint when none falls inside), plus country-holiday bars.
 - **Inspectors / playgrounds**:
   - *Changepoints*: candidate positions, fitted deltas as bars, the trend's bends, and the effect of flexibility and range.

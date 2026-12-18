@@ -1,0 +1,4 @@
+# Python helpers in scripts/: run by hand, never at build time.
+#   uv venv --python 3.12 .venv && uv pip install --python .venv/bin/python -r scripts/requirements.txt
+prophet==1.6.0
+holidays==0.111
