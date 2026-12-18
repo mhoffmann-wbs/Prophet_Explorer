@@ -41,6 +41,16 @@ export function isConfig(v: unknown): v is ProphetConfig {
 /** Where the model workspace keeps its config. */
 export const CONFIG_STORAGE_KEY = 'prophet-explorer:config'
 
+/** The model workspace's current config (undefined if none is stored yet or storage is unavailable). */
+export function loadModelConfig(): ProphetConfig | undefined {
+  try {
+    const parsed: unknown = JSON.parse(localStorage.getItem(CONFIG_STORAGE_KEY) ?? 'null')
+    return isConfig(parsed) ? parsed : undefined
+  } catch {
+    return undefined
+  }
+}
+
 /** Opens the model workspace with this config (used by the setups page). */
 export function openInModel(config: ProphetConfig) {
   try {

@@ -8,7 +8,7 @@ import { useWidth } from '../charts/useWidth'
 import { Help } from '../controls'
 import { ForecastChart } from '../model/ForecastChart'
 import { openInModel } from '../model/state'
-import { href } from '../routes'
+import { compareHref, href } from '../routes'
 import { useScoreboard } from './useScoreboard'
 import '../model/model.css'
 import './setups.css'
@@ -260,6 +260,11 @@ function SetupDetail({ setup: s, result: r, base }: { setup: Setup; result?: Fit
           <button className="btn" disabled={!next} onClick={() => next && select(next.id)} aria-label="Next setup">
             ▶
           </button>
+          {builds && (
+            <a className="btn" href={compareHref(builds.n, s.n)} title={`Setup ${builds.n} and setup ${s.n} side by side on the A/B compare page`}>
+              Compare with {builds.n}
+            </a>
+          )}
           <button className="btn primary" onClick={() => openInModel(s.config)}>
             Open in the model
           </button>

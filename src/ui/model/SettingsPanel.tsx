@@ -23,18 +23,22 @@ interface Props {
   setConfig: (c: ProphetConfig) => void
   level: Level
   setLevel: (l: Level) => void
+  /** Prefix for element ids, when more than one panel is on the page (A/B compare). */
+  idPrefix?: string
+  /** Accessible name of the panel. */
+  label?: string
 }
 
 const fmt = (digits: number) => (v: number) => v.toFixed(digits)
 const prior = (v: number) => (v < 1 ? v.toPrecision(2) : v.toFixed(v < 10 ? 1 : 0))
 
 /** All model settings, grouped like the original app; guided shows the beginner settings only. */
-export function SettingsPanel({ config: c, setConfig, level, setLevel }: Props) {
+export function SettingsPanel({ config: c, setConfig, level, setLevel, idPrefix = '', label = 'Model settings' }: Props) {
   const adv = level === 'advanced'
   const set = (patch: Partial<ProphetConfig>) => setConfig({ ...c, ...patch })
 
   return (
-    <aside className="settings card" aria-label="Model settings">
+    <aside className="settings card" aria-label={label}>
       <div className="settings-head">
         <h2>Settings</h2>
         <Segmented
@@ -58,7 +62,7 @@ export function SettingsPanel({ config: c, setConfig, level, setLevel }: Props) 
 
       <div className="ctl">
         <div className="ctl-row">
-          <label className="ctl-label" htmlFor="setup">
+          <label className="ctl-label" htmlFor={idPrefix + 'setup'}>
             Start from a setup
           </label>
           <Help>
@@ -67,7 +71,7 @@ export function SettingsPanel({ config: c, setConfig, level, setLevel }: Props) 
           </Help>
         </div>
         <select
-          id="setup"
+          id={idPrefix + 'setup'}
           value={matchSetup(c)?.id ?? ''}
           onChange={(e) => {
             const s = SETUPS.find((x) => x.id === e.target.value)
@@ -197,12 +201,12 @@ export function SettingsPanel({ config: c, setConfig, level, setLevel }: Props) 
         {adv && (
           <div className="ctl">
             <div className="ctl-row">
-              <label className="ctl-label" htmlFor="country">
+              <label className="ctl-label" htmlFor={idPrefix + 'country'}>
                 Public holidays
               </label>
               <Help>Adds the public holidays of one country (Prophet's built-in calendars), each with its own effect.</Help>
             </div>
-            <select id="country" value={c.countryHolidays ?? ''} onChange={(e) => set({ countryHolidays: (e.target.value || null) as Country | null })}>
+            <select id={idPrefix + 'country'} value={c.countryHolidays ?? ''} onChange={(e) => set({ countryHolidays: (e.target.value || null) as Country | null })}>
               <option value="">None</option>
               {COUNTRIES.map((k) => (
                 <option key={k} value={k}>

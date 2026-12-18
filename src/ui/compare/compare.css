@@ -1,0 +1,323 @@
+.compare-page {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+}
+.compare-page .intro ul {
+  margin: 0 0 4px;
+  padding-left: 22px;
+}
+.compare-page .swatch {
+  display: inline-block;
+  flex: none;
+}
+.compare-page h2 {
+  margin: 0;
+  font-size: 16px;
+}
+.compare-page .caption {
+  font-size: 12.5px;
+  margin: 6px 0 0;
+  max-width: 110ch;
+}
+.compare-results {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+/* A / B tags: the same colours as the two lines in the charts. */
+.ab-tag {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 1.5em;
+  padding: 0 4px;
+  border-radius: 4px;
+  font-size: 0.85em;
+  font-weight: 700;
+  color: #fff;
+  line-height: 1.4;
+}
+.ab-tag.a {
+  background: var(--series-forecast);
+}
+.ab-tag.b {
+  background: var(--series-b);
+}
+:root[data-theme='dark'] .ab-tag {
+  color: var(--bg);
+}
+
+/* Suggested comparisons */
+.pair-picker {
+  padding: 10px 14px 12px;
+}
+.pair-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+}
+.pair-row .section-title {
+  margin: 0;
+}
+.pair-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  flex: 1 1 400px;
+}
+.pair-btn {
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--text);
+  padding: 4px 12px;
+  font: inherit;
+  font-size: 13px;
+  cursor: pointer;
+}
+.pair-btn:hover {
+  border-color: var(--accent);
+}
+.pair-btn.active {
+  background: var(--accent-soft);
+  border-color: var(--accent);
+  font-weight: 600;
+}
+.pair-nav {
+  display: flex;
+  gap: 6px;
+}
+.pair-text {
+  margin-top: 8px;
+}
+.pair-text p {
+  margin: 4px 0;
+  max-width: 100ch;
+}
+.pair-question {
+  font-size: 17px;
+  font-weight: 600;
+}
+
+/* A and B side by side */
+.sides {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  align-items: start;
+}
+@media (max-width: 800px) {
+  .sides {
+    grid-template-columns: 1fr;
+  }
+}
+.side {
+  padding: 10px 14px 12px;
+  border-top: 4px solid var(--series-forecast);
+  min-width: 0;
+}
+.side-b {
+  border-top-color: var(--series-b);
+}
+.side-head {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+}
+.side-head .ab-tag {
+  font-size: 18px;
+  margin-top: 2px;
+}
+.side-title {
+  min-width: 0;
+}
+.side-title p {
+  margin: 2px 0 0;
+}
+.side-status {
+  margin: 8px 0 6px;
+  min-height: 18px;
+}
+.side-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+/* The settings panel inside a side card: no sticky column, no second card frame. */
+.side .settings {
+  position: static;
+  max-height: none;
+  overflow: visible;
+  margin-top: 10px;
+  padding: 10px 0 0;
+  border: 0;
+  border-top: 1px solid var(--border);
+  border-radius: 0;
+  box-shadow: none;
+}
+.sides-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 12px;
+  margin-top: -4px;
+}
+
+/* What differs */
+.differences {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 12px;
+  padding: 8px 14px;
+}
+.differences .section-title {
+  margin: 0;
+}
+.diff-chips {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+.diff-chip {
+  font-size: 12.5px;
+  padding: 2px 8px;
+}
+.diff-chip.inactive {
+  opacity: 0.5;
+}
+
+/* Metrics */
+.compare-metrics {
+  padding: 10px 14px 8px;
+}
+.compare-metrics h2 {
+  margin-bottom: 6px;
+}
+.compare-metrics .table {
+  max-width: 720px;
+}
+.compare-metrics .primary-row td {
+  font-weight: 600;
+  font-size: 15px;
+}
+.compare-metrics .delta {
+  font-size: 13px;
+}
+
+/* Two-model chart */
+.chart .line-a {
+  fill: none;
+  stroke: var(--series-forecast);
+  stroke-width: 2;
+}
+.chart .line-b {
+  fill: none;
+  stroke: var(--series-b);
+  stroke-width: 2;
+  stroke-dasharray: 6 4;
+}
+.chart .band-b {
+  fill: var(--series-b-band);
+}
+.chart .dot-a {
+  fill: var(--series-forecast);
+  stroke: var(--surface);
+  stroke-width: 1.5;
+}
+.chart .dot-b {
+  fill: var(--series-b);
+  stroke: var(--surface);
+  stroke-width: 1.5;
+}
+.key-line.a {
+  border-top: 2px solid var(--series-forecast);
+}
+.key-line.b {
+  border-top: 2px dashed var(--series-b);
+}
+.chart-tip thead td {
+  padding-bottom: 2px;
+}
+.chart-tip td.win {
+  font-weight: 700;
+  color: var(--ok);
+}
+
+/* Where B wins */
+.gap-card,
+.compare-blocks {
+  padding: 10px 14px 12px;
+}
+.gap-card h3 {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 8px;
+  margin: 0 0 6px;
+  font-size: 14px;
+}
+.chart .gap-b {
+  fill: var(--series-b);
+  opacity: 0.35;
+}
+.chart .gap-a {
+  fill: var(--series-forecast);
+  opacity: 0.35;
+}
+.gap-stat {
+  margin: 6px 0 0;
+  font-size: 13px;
+}
+
+/* Building blocks */
+.compare-blocks .table {
+  max-width: 720px;
+  margin-top: 8px;
+}
+.block-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(380px, 1fr));
+  gap: 12px;
+  margin-top: 8px;
+}
+.block-chart {
+  min-width: 0;
+}
+.block-chart h3 {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0 0 4px;
+  font-size: 14px;
+}
+.chart .stroke-a {
+  fill: none;
+  stroke: var(--series-forecast);
+  stroke-width: 2;
+}
+.chart .stroke-b {
+  fill: none;
+  stroke: var(--series-b);
+  stroke-width: 2;
+}
+.chart circle.stroke-a {
+  fill: var(--series-forecast);
+}
+
+/* Presenter mode: larger question and metrics. */
+[data-present='true'] .pair-question {
+  font-size: 24px;
+}
+[data-present='true'] .compare-metrics .primary-row td {
+  font-size: 20px;
+}
+.fill-a { fill: var(--series-forecast); background: var(--series-forecast); }
+.fill-b { fill: var(--series-b); background: var(--series-b); }
+.fill-a.faint,
+.fill-b.faint { opacity: 0.4; }

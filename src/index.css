@@ -18,6 +18,8 @@
   --series-truth: #1b1f27; /* held-out ground truth in validation mode */
   --series-forecast: #4f5bd5; /* yhat */
   --series-band: rgb(79 91 213 / 0.16); /* uncertainty interval */
+  --series-b: #c2410c; /* model B on the A/B compare page (A uses --series-forecast) */
+  --series-b-band: rgb(194 65 12 / 0.13);
 
   /* Prophet building blocks (meaning by colour in every chart and inspector) */
   --comp-trend: #2a9bc4; /* trend + changepoints */
@@ -56,6 +58,8 @@
     --series-truth: #e8ebf1;
     --series-forecast: #8b94ff;
     --series-band: rgb(139 148 255 / 0.2);
+    --series-b: #ff8a50;
+    --series-b-band: rgb(255 138 80 / 0.16);
     --comp-trend: #5fc3e8;
     --comp-yearly: #f5b041;
     --comp-weekly: #4fd1bd;
@@ -84,6 +88,8 @@
   --series-truth: #e8ebf1;
   --series-forecast: #8b94ff;
   --series-band: rgb(139 148 255 / 0.2);
+  --series-b: #ff8a50;
+  --series-b-band: rgb(255 138 80 / 0.16);
   --comp-trend: #5fc3e8;
   --comp-yearly: #f5b041;
   --comp-weekly: #4fd1bd;

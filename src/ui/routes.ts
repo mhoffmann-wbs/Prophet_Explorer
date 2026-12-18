@@ -26,6 +26,9 @@ export function parseRoute(hash: string): Route {
 
 export const href = (id: RouteId, param?: string) => `#/${id}${param ? `/${encodeURIComponent(param)}` : ''}`
 
+/** Deep link to the A/B compare page with setup `aN` as A and setup `bN` as B. */
+export const compareHref = (aN: number, bN: number) => href('compare', `${aN}-vs-${bN}`)
+
 export function useRoute(): [Route, (id: RouteId) => void] {
   const [route, setRoute] = useState(() => parseRoute(window.location.hash))
   useEffect(() => {

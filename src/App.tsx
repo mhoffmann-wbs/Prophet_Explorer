@@ -4,6 +4,7 @@ import { Home } from './ui/pages/Home'
 import { Placeholder } from './ui/pages/Placeholder'
 import { SetupsPage } from './ui/setups/SetupsPage'
 import { BlocksPage } from './ui/blocks/BlocksPage'
+import { ComparePage } from './ui/compare/ComparePage'
 import { href, ROUTES, useRoute } from './ui/routes'
 import './App.css'
 
@@ -80,7 +81,7 @@ export default function App() {
         ) : route.id === 'blocks' ? (
           <BlocksPage param={route.param} />
         ) : route.id === 'compare' ? (
-          <Placeholder title="A/B compare" milestone="M7" />
+          <ComparePage param={route.param} />
         ) : (
           <Placeholder title="NFL search interest data" milestone="M8" />
         )}

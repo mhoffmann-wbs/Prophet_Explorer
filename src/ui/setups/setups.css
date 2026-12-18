@@ -161,3 +161,11 @@
 [data-present='true'] .setup-stat b {
   font-size: 26px;
 }
+
+/* A link that looks like a button ("Compare with N"). */
+.setup-nav a.btn {
+  color: var(--text);
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+}
