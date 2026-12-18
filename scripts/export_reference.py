@@ -174,7 +174,7 @@ def run(cid: str, c: dict, data: pd.DataFrame) -> dict:
     future = add_features(m.make_future_dataframe(periods=c["periods"]), c)
     fc = m.predict(future)
 
-    feats, _, _, modes = m.make_all_seasonality_features(m.history)
+    feats, prior_scales, _, modes = m.make_all_seasonality_features(m.history)
     y_fit = fc["yhat"].to_numpy()[: len(train)]
     metrics = {
         "trainMae": float(np.mean(np.abs(train["y"].to_numpy() - y_fit))),
@@ -200,6 +200,7 @@ def run(cid: str, c: dict, data: pd.DataFrame) -> dict:
         "config": c,
         "scaling": {
             "yScale": float(m.y_scale),
+            "regressor": {k: [v["mu"], v["std"]] for k, v in m.extra_regressors.items()},
             "start": m.start.strftime("%Y-%m-%d"),
             "tScaleDays": m.t_scale.total_seconds() / 86400,
             "nTrain": len(train),
@@ -209,11 +210,13 @@ def run(cid: str, c: dict, data: pd.DataFrame) -> dict:
             "k": float(p["k"][0, 0]),
             "m": float(p["m"][0, 0]),
             "sigmaObs": float(p["sigma_obs"][0, 0]),
-            "delta": r4(p["delta"][0]) if p["delta"].size else [],
-            "beta": r4(p["beta"][0]),
+            "delta": [float(v) for v in p["delta"][0]] if p["delta"].size else [],
+            "beta": [float(v) for v in p["beta"][0]],
             "betaNames": list(feats.columns),
-            "additive": [bool(v) for v in modes["additive"]] if "additive" in modes else [],
+            "priorScales": [float(v) for v in prior_scales],
         },
+        # Component names per mode, incl. the group components (holidays, additive_terms, extra_regressors_*).
+        "modes": {mode: sorted(set(names)) for mode, names in modes.items()},
         "trainHolidays": list(m.train_holiday_names) if m.train_holiday_names is not None else [],
         "metrics": metrics,
         "fitSeconds": round(fit_s, 2),

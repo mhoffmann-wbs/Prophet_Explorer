@@ -29,13 +29,13 @@ The **simulation engine** is kept strictly separate from the **UI**, as in the s
 
 - `src/sim/`: pure, deterministic TypeScript with no React imports. It is a real re-implementation of Prophet's model, not a fake:
   - **Design matrix**: Prophet's time scaling (t ∈ [0, 1] over the training history) and y scaling (absmax). It holds changepoint columns, Fourier features per seasonality (including conditional ones), holiday indicator columns with lower/upper windows, and extra regressors (standardised like Prophet does).
-  - **Fit**: MAP estimate of Prophet's Stan model (Laplace prior on changepoint deltas, normal priors on seasonality/holiday/regressor betas, half-normal on noise), done with L-BFGS and analytic gradients. Linear and logistic growth (cap/floor), additive and multiplicative modes.
-  - **Uncertainty**: Prophet's interval logic (simulated future changepoints from the fitted deltas plus observation noise). It uses a **seeded** RNG, so the same config always draws the same band.
+  - **Fit**: MAP estimate of Prophet's Stan model (Laplace prior on changepoint deltas, normal priors on seasonality/holiday/regressor betas, half-normal on noise), with analytic gradients. Linear and logistic growth (cap/floor), additive and multiplicative modes. Stan uses L-BFGS; we use **damped Gauss-Newton** (`src/sim/fit.ts`: smoothed |δ| via majorize-minimize, σ profiled in closed form), because L-BFGS needed thousands of iterations on this badly conditioned problem. Fits take 50–300 ms, and our optimum's posterior is equal to or better than Stan's on every fixture.
+  - **Uncertainty** (`uncertainty.ts`): Prophet's vectorized interval logic (simulated future changepoints from the fitted deltas plus observation noise, 1000 samples). In the history the band is pure noise, so it is computed exactly instead of sampled. It uses a **seeded** RNG, so the same config always draws the same band.
   - **Output**: `ProphetConfig` + data → a `FitResult` holding the forecast (`yhat`, bounds, and every component column like Prophet's `predict()`), the changepoints with their deltas, the betas per block, and validation metrics. The UI renders `FitResult`s and never re-implements model logic.
   - `nfl/`: phase flags and NFL-year helpers over `src/data/nfl_schedule.json`. That JSON is the single source of the calendar for both TS and `scripts/nfl.py`, so phase rules must stay identical on both sides.
   - Country holidays come from `src/data/country_holidays.json` (see "Reference data" below).
   - `setups.ts`: the named setups for the scoreboard and presets.
-- Fits run in a **Web Worker** and are cached by the model-relevant part of the config. View settings (display window, chart zoom) must never trigger a refit, the same rule as the original app.
+- `runProphet(config)` in `src/sim/prophet.ts` is the entry point. The UI calls it only through `fitProphet()` in `src/sim/client.ts`, which runs it in a **Web Worker** (`worker.ts`) and caches results by `configKey(config)`. View settings (display window, chart zoom) must never trigger a refit, the same rule as the original app.
 - `src/content/`: explanation text per component and the glossary (port the relevant terms from `neural-net-playground/pages/utils/glossary.py`), kept apart from the components that render it.
 - `src/ui/`: the model workspace (settings panel, forecast chart, metrics, decomposition), component inspectors and playgrounds (changepoints, Fourier terms, events, regressor), setups + scoreboard, A/B compare, the data explorer page and the presenter bar.
 
@@ -45,7 +45,7 @@ The **simulation engine** is kept strictly separate from the **UI**, as in the s
 
 - `export_reference.py` fits **real** Prophet (pinned 1.6.0) on the setups and edge configs and writes one JSON each to `src/sim/__fixtures__/`. A fixture holds the config (the same camelCase shape as the TS `ProphetConfig`), Prophet's scaling, the fitted params with beta column names, the metrics, and every 3rd forecast row with all component columns. Its `build_model()` is the reference for how a config maps onto Prophet calls. Tests load the fixtures via `src/sim/__fixtures__/index.ts`.
 - `export_holidays.py` dumps `prophet.make_holidays` calendars (2009–2030) for the 7 supported countries.
-- `src/sim/reference.test.ts` asserts the setup story on the real-Prophet numbers. The engine's fidelity tests (M3) compare against the same fixtures with tolerances. If one drifts, fix the engine, and don't loosen the tolerance without saying why. After changing a config in the script, regenerate its fixture.
+- `src/sim/reference.test.ts` asserts the setup story on the real-Prophet numbers. `src/sim/fidelity.test.ts` compares the engine against the same fixtures: model layout exactly (column names, prior scales, changepoints, components, modes, regressor scaling), numbers within tolerances, and our objective ≤ Stan's at Prophet's own parameters. `src/sim/testkit.ts` caches fixture fits for tests. If a test drifts, fix the engine, and don't loosen a tolerance without saying why. After changing a config in the script, regenerate its fixture.
 
 ### The setups are the teaching backbone
 

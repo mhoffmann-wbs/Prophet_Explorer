@@ -1,0 +1,53 @@
+// Shared helpers for engine tests: fits are cached, so each fixture config is fitted once per test run.
+import { FIXTURES, type Fixture } from './__fixtures__'
+import { loadNflTrends } from './data'
+import { buildSpec, designMatrix } from './features'
+import { makeObjective, type FitInput } from './fit'
+import { phaseOf } from './nfl/calendar'
+import { changepointRows, runProphet } from './prophet'
+import type { FitResult, ProphetConfig } from './types'
+
+const cache = new Map<string, FitResult>()
+
+export function fitFixture(f: Fixture): FitResult {
+  let r = cache.get(f.id)
+  if (!r) cache.set(f.id, (r = runProphet(f.config as unknown as ProphetConfig)))
+  return r
+}
+
+export const fixtureList = () => Object.values(FIXTURES).sort((a, b) => a.id.localeCompare(b.id))
+
+/** The fit input runProphet would build for a fixture's training data. */
+export function fitInputFor(f: Fixture): FitInput {
+  const c = f.config as unknown as ProphetConfig
+  const s = loadNflTrends()
+  const nTrain = f.scaling.nTrain
+  const day = s.day.slice(0, nTrain)
+  const phases = day.map(phaseOf)
+  const spec = buildSpec(c, day, phases)
+  const yScale = f.scaling.yScale
+  const t = Float64Array.from(day, (d) => (d - day[0]) / (day[nTrain - 1] - day[0]))
+  return {
+    growth: c.growth,
+    t,
+    y: Float64Array.from(s.y.slice(0, nTrain), (v) => v / yScale),
+    X: designMatrix(spec, day, phases),
+    K: spec.columns.length,
+    additive: Uint8Array.from(spec.columns, (col) => (col.mode === 'additive' ? 1 : 0)),
+    priorScales: Float64Array.from(spec.columns, (col) => col.priorScale),
+    tChange: Float64Array.from(changepointRows(nTrain, c.changepointRange), (i) => t[i]),
+    tau: c.changepointPriorScale,
+    cap: c.growth === 'logistic' ? new Float64Array(nTrain).fill(c.cap / yScale) : undefined,
+  }
+}
+
+/** The objective at Prophet's own fitted parameters and at ours. */
+export function objectiveAtBoth(f: Fixture): { prophet: number; ours: number } {
+  const inp = fitInputFor(f)
+  const { objective, P } = makeObjective(inp)
+  const g = new Float64Array(P)
+  const theirs = [f.params.k, f.params.m, ...f.params.delta, ...(inp.K ? f.params.beta : []), Math.log(f.params.sigmaObs)]
+  const r = fitFixture(f)
+  const ours = [r.params.k, r.params.m, ...r.params.delta, ...r.params.beta, Math.log(r.params.sigmaObs)]
+  return { prophet: objective(Float64Array.from(theirs), g), ours: objective(Float64Array.from(ours), g) }
+}

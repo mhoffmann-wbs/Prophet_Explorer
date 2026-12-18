@@ -4,9 +4,11 @@ export interface Fixture {
   id: string
   /** Same shape as the engine's ProphetConfig (M3). */
   config: Record<string, unknown> & { validation: boolean; periods: number }
-  scaling: { yScale: number; start: string; tScaleDays: number; nTrain: number }
+  scaling: { yScale: number; start: string; tScaleDays: number; nTrain: number; regressor: Record<string, [mu: number, std: number]> }
   changepoints: string[]
-  params: { k: number; m: number; sigmaObs: number; delta: number[]; beta: number[]; betaNames: string[]; additive: boolean[] }
+  params: { k: number; m: number; sigmaObs: number; delta: number[]; beta: number[]; betaNames: string[]; priorScales: number[] }
+  /** Component names per mode (sorted), incl. the group components. */
+  modes: { additive: string[]; multiplicative: string[] }
   trainHolidays: string[]
   metrics: { trainMae: number; trainRmse: number; mae?: number; rmse?: number; eventMae?: number; eventDays?: number }
   fitSeconds: number

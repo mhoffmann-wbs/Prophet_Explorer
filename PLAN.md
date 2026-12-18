@@ -4,7 +4,7 @@ Goal: a browser-only Prophet playground for teaching (self-study + live presenti
 
 ## Status
 
-M1 (scaffold) is done: app shell with hash routes and placeholder pages, theme tokens, the bundled CSV with its loader (`src/sim/data.ts`), and the deploy workflow. M2 (reference data) is done: `src/data/nfl_schedule.json` (calendar shared by Python and TS), `src/data/country_holidays.json`, and real-Prophet fixtures for the setups and edge configs in `src/sim/__fixtures__/`. Next: M3 (engine).
+M1 (scaffold) is done: app shell with hash routes and placeholder pages, theme tokens, the bundled CSV with its loader (`src/sim/data.ts`), and the deploy workflow. M2 (reference data) is done: `src/data/nfl_schedule.json` (calendar shared by Python and TS), `src/data/country_holidays.json`, and real-Prophet fixtures for the setups and edge configs in `src/sim/__fixtures__/`. M3 (engine) is done: `runProphet()` matches real Prophet on all 13 fixtures (forecast within 0.02–0.06 points on average, band width within 0.5%) in 50–300 ms per fit, and runs in a Web Worker. The Model page temporarily shows an engine check. Next: M4 (model workspace).
 
 ## Decisions
 
@@ -35,14 +35,18 @@ The original adds yearly seasonality manually (period 365.25, with Prophet's bui
 - `data.ts`: CSV parse, train/validation split, resampling helpers for the data page.
 - `nfl/calendar.ts`: `NFL_SCHEDULE` (2009–2027), Super Bowl roman numerals, phase flags (pre / regular / post / off season, on_season = regular ∪ post), NFL year (May–April).
 - `features.ts`: Prophet's scaling, changepoint placement (25 evenly spaced over the first `changepoint_range` of the history), Fourier features, holiday columns with windows, standardised regressors, condition masks.
-- `fit.ts`: negative log posterior of Prophet's Stan model, with analytic gradients, minimised with L-BFGS. The |δ| term of the Laplace prior needs a smooth approximation (or a proximal step), so document the choice. Logistic growth adjusts the offsets at the changepoints as Prophet does.
-- `predict.ts`: components and `yhat`; the uncertainty band from seeded trend simulation (sample count tuned for speed, 80% interval like Prophet's default).
+- `fit.ts`: negative log posterior of Prophet's Stan model with analytic gradients (logistic growth backpropagates through the γ recursion), minimised with damped Gauss-Newton. |δ| is smoothed as √(δ² + 10⁻¹²) and handled by majorize-minimize, and σ is profiled out. L-BFGS (what Stan uses) was tried first and needed 1,000–10,000 iterations (up to 17 s) even with diagonal or Cholesky preconditioning.
+- `trend.ts`: piecewise linear and logistic trends. `uncertainty.ts`: Prophet's vectorized band, exact in the history, 1000 seeded samples in the future. `prophet.ts`: `runProphet(config)` ties it together.
 - `metrics.ts`: MAE, RMSE, MAPE on the validation window.
-- `worker.ts`: runs fits off the main thread, with an LRU cache keyed by the model-relevant config.
+- `worker.ts` + `client.ts`: fits off the main thread, with an LRU cache keyed by `configKey(config)`.
 - `setups.ts` + `setups.test.ts`: see below.
 - Tests: feature builders, gradient check (analytic vs. numeric), fidelity vs. `__fixtures__/`, calendar, setups story.
 
-Fit budget: one fit on the full daily series should finish in well under a second on a laptop. The scoreboard fits every setup, so run those fits in the worker with progress feedback.
+Fit budget: measured 50–300 ms per fit in Node (real Prophet: 0.1–0.9 s), so the 9-setup scoreboard takes 2–3 s. Run it in the worker with progress feedback.
+
+Findings from M3 worth showing in the app:
+- On this series the uncertainty band is almost all observation noise. Real Prophet's band is only 1.5% wider after 730 days, with flexibility 0.05 and 0.5 alike. Students expect a fan; showing the trend uncertainty separately makes the point.
+- k and the early changepoints trade off (several fits reach the same forecast with quite different k), so don't present k on its own as "the growth rate".
 
 ## Setups
 
@@ -92,7 +96,6 @@ The scoreboard shows val MAE, RMSE, event-days MAE, train MAE and the number of 
 ## Open questions
 
 - The charting approach: hand-rolled SVG like the siblings, or a small library? Default to SVG unless the forecast chart's zoom/pan gets too costly.
-- The uncertainty sample count vs. speed: measure in M3.
 
 ## Working agreements
 
