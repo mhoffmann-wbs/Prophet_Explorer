@@ -5,6 +5,7 @@ import { YAxis } from '../charts/Axes'
 import { BarChart } from '../charts/MiniCharts'
 import { innerH, innerW, linear, linePath, monthName, niceDomain, type Box } from '../charts/scale'
 import { useWidth } from '../charts/useWidth'
+import { useStageHeight } from '../present/stage'
 
 /** Colour classes for highlighted seasons, in the order they were picked. */
 const HL_CLASSES = 6
@@ -31,10 +32,11 @@ function slotLabel(slot: number, res: Yoy['res']): string {
 export function YoyView({ yoy, highlight, setHighlight }: { yoy: Yoy; highlight: string[]; setHighlight: (h: string[]) => void }) {
   const toggle = (label: string) => setHighlight(highlight.includes(label) ? highlight.filter((h) => h !== label) : [...highlight, label])
   const full = yoy.seasons.filter((s) => s.complete).length
+  const height = useStageHeight(400, 180)
   return (
     <>
       <p className="data-lead">{DATA_TEXT.yoyLead}</p>
-      <YoyChart yoy={yoy} highlight={highlight} />
+      <YoyChart yoy={yoy} highlight={highlight} height={height} />
       <div className="season-chips" role="group" aria-label="Highlight seasons">
         {yoy.seasons.map((s) => {
           const k = highlight.indexOf(s.label)

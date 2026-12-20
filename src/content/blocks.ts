@@ -31,7 +31,7 @@ export const BLOCKS: Record<'changepoints' | 'fourier' | 'events' | 'regressor',
       trend:
         'The fitted trend (solid in training, dashed in the validation year) against the 365-day average of the data. Dotted lines mark the 25 potential changepoints. In the shaded part at the end there are none, so the trend runs straight there and into the forecast. The faint line is the trend with the default settings (flexibility 0.05, range 80%).',
       changes:
-        'How much the slope changes at each potential changepoint, in points of search interest per year. Most are zero: the prior lets only a few changepoints matter. The higher the flexibility, the more and bigger bars.',
+        'How much the slope changes at each potential changepoint, in points of search interest per year. Most are zero: the prior lets only a few changepoints matter. The higher the flexibility, the more and bigger bars. Read them as where and roughly how strongly the trend bends, not as exact values: neighbouring changepoints can share a bend in different ways that give almost the same trend line, so another fit (or real Prophet) may put a bar on the next changepoint instead. The same goes for the starting slope. The slope carried into the forecast, on the other hand, is pinned down well.',
       sweep:
         'Training and validation MAE for 8 flexibility values with your changepoint range (log scale). On this series the seasonality does most of the work, so the trend’s flexibility only shifts the error a little, but more flexibility never helps the validation year.',
     },

@@ -16,6 +16,7 @@ import { MetricCards } from './MetricCards'
 import { SettingsPanel, type Level } from './SettingsPanel'
 import { CONFIG_STORAGE_KEY, isConfig, useFit, useStored } from './state'
 import './model.css'
+import { useStageHeight } from '../present/stage'
 
 /** Display window: a view setting only, so changing it never refits. */
 type View = { kind: 'full' | '3y' | '6m' } | { kind: 'custom'; from: number; to: number }
@@ -133,6 +134,7 @@ interface ChartCardProps {
 function ChartCard({ result, pending, view, setView, showFit, setShowFit, showTrendBand, setShowTrendBand }: ChartCardProps) {
   const [from, to] = viewRange(view, result)
   const validation = result.config.validation
+  const height = useStageHeight(420)
   return (
     <section className="card chart-card">
       <header className="chart-head">
@@ -158,7 +160,7 @@ function ChartCard({ result, pending, view, setView, showFit, setShowFit, showTr
         </div>
       </header>
       <div className={pending ? 'stale' : ''}>
-        <ForecastChart result={result} from={from} to={to} showFit={showFit} showTrendBand={showTrendBand} onZoom={(a, b) => setView({ kind: 'custom', from: a, to: b })} />
+        <ForecastChart result={result} from={from} to={to} showFit={showFit} showTrendBand={showTrendBand} height={height} onZoom={(a, b) => setView({ kind: 'custom', from: a, to: b })} />
       </div>
       <footer className="chart-foot">
         <span className="key">

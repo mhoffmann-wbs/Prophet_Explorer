@@ -16,6 +16,7 @@ import { CompareChart } from './CompareChart'
 import { aligned, BLOCKS, contribution, daysBetter, errorGap, forecastGap, meanAbs, peak, weekdayProfile, type Block } from './derive'
 import '../model/model.css'
 import './compare.css'
+import { useStageHeight } from '../present/stage'
 
 type Side = 'a' | 'b'
 interface Configs {
@@ -402,6 +403,7 @@ interface ChartCardProps {
 }
 
 function ChartCard({ a, b, view, setView, bands, setBands }: ChartCardProps) {
+  const height = useStageHeight(400)
   const [from, to] = viewRange(view, a)
   return (
     <section className="card chart-card">
@@ -422,7 +424,7 @@ function ChartCard({ a, b, view, setView, bands, setBands }: ChartCardProps) {
           )}
         </div>
       </header>
-      <CompareChart a={a} b={b} from={from} to={to} bands={bands} onZoom={(f, t) => setView({ kind: 'custom', from: f, to: t })} />
+      <CompareChart a={a} b={b} from={from} to={to} bands={bands} height={height} onZoom={(f, t) => setView({ kind: 'custom', from: f, to: t })} />
       <footer className="chart-foot">
         <span className="key">
           <span className="key-line actual" /> Actual (training)

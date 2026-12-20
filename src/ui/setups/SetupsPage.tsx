@@ -14,6 +14,7 @@ import { compareHref, href } from '../routes'
 import { useScoreboard } from './useScoreboard'
 import '../model/model.css'
 import './setups.css'
+import { useStageHeight } from '../present/stage'
 
 type Results = Record<string, FitResult>
 
@@ -356,9 +357,10 @@ function Stat({ label, value, base }: { label: string; value?: number; base?: nu
 function SetupChart({ result: r, zoom, setZoom }: { result: FitResult; zoom?: [number, number]; setZoom: (z?: [number, number]) => void }) {
   const last = r.day[r.day.length - 1]
   const [from, to] = zoom ?? [r.day[r.nTrain] - 90, last]
+  const height = useStageHeight(340)
   return (
     <div className="setup-chart">
-      <ForecastChart result={r} from={from} to={to} showFit={false} height={340} onZoom={(a, b) => setZoom([a, b])} />
+      <ForecastChart result={r} from={from} to={to} showFit={false} height={height} onZoom={(a, b) => setZoom([a, b])} />
       <p className="muted small chart-note">
         Grey: training data · dots: the 365 held-out days · line and band: this setup’s prediction. Drag across the chart to
         zoom in.{' '}

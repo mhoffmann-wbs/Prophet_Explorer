@@ -41,6 +41,7 @@
   border-bottom: 1px solid var(--border);
   margin-bottom: 12px;
   overflow-x: auto;
+  overflow-y: hidden;
 }
 .data-controls {
   display: flex;

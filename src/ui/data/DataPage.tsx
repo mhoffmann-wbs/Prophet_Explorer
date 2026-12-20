@@ -14,6 +14,7 @@ import { SeriesChart } from './SeriesChart'
 import { YoyView } from './YoyView'
 import '../model/model.css'
 import './data.css'
+import { useStageHeight } from '../present/stage'
 
 type Tab = (typeof DATA_TABS)[number][0]
 
@@ -54,6 +55,8 @@ const TOUR_VIEWS: Record<string, Partial<View>> = {
 }
 
 export function DataPage() {
+  // The series sits below the data tabs and its controls, hence the larger reserve.
+  const chartHeight = useStageHeight(420, 160)
   const [view, setView] = useState<View>(DEFAULT_VIEW)
   const set = (patch: Partial<View>) => setView((v) => ({ ...v, ...patch }))
   const presenting = usePresenting()
@@ -159,7 +162,7 @@ export function DataPage() {
                 )}
               </div>
               {points.day.length ? (
-                <SeriesChart points={points} res={view.res} from={from} to={to} phases={view.phases} events={view.events} onZoom={(a, b) => set({ from: a, to: b })} />
+                <SeriesChart points={points} res={view.res} from={from} to={to} phases={view.phases} events={view.events} height={chartHeight} onZoom={(a, b) => set({ from: a, to: b })} />
               ) : (
                 <p className="muted pad">No data in this range.</p>
               )}

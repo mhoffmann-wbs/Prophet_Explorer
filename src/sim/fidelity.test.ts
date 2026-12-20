@@ -49,6 +49,18 @@ describe.each(fixtureList())('$id', (f) => {
     expect(Math.abs(r.metrics.trainMae - f.metrics.trainMae)).toBeLessThan(0.05)
   })
 
+  it('carries the same slope into the forecast', () => {
+    // k and the individual deltas are not well identified (neighbouring changepoints share a bend, k trades
+    // off against the first ones; on setup 6 our k is -1.2 points/yr, Prophet's -0.6), so the UI never shows
+    // them as exact numbers. Their sum, the slope after the last changepoint, is what the forecast continues,
+    // and the changepoint playground's "Slope carried into the forecast" readout relies on it matching.
+    const perYear = (v: number) => (v * r.scaling.yScale * 365.25) / r.scaling.tScaleDays
+    const sum = (a: number[]) => a.reduce((s, v) => s + v, 0)
+    const ours = perYear(r.params.k + sum(r.params.delta))
+    const theirs = perYear(f.params.k + sum(f.params.delta))
+    expect(Math.abs(ours - theirs)).toBeLessThan(0.1 + 0.1 * Math.abs(theirs))
+  })
+
   it('has the same components', () => {
     for (const name of Object.keys(r.components)) {
       // Multiplicative components are relative factors; additive ones are in data units (0-100).

@@ -36,6 +36,10 @@
   color: var(--accent);
 }
 .legend {
+  /* Shrinks and wraps in its own slot, so the buttons stay on the brand's row (presenter zoom, narrow screens). */
+  flex: 1 1 0;
+  min-width: 260px;
+  justify-content: center;
   display: flex;
   flex-wrap: wrap;
   gap: 4px 14px;
@@ -76,6 +80,8 @@
   gap: 2px;
   border-bottom: 1px solid var(--border);
   overflow-x: auto;
+  /* The active tab's underline overlaps the border by 1px: without this it shows a vertical scrollbar. */
+  overflow-y: hidden;
 }
 .tab {
   border: none;
