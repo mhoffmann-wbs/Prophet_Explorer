@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react'
 import { BLOCK_IDS, BLOCKS, BLOCKS_INTRO, type BlockId } from '../../content/blocks'
+import type { PySnippet } from '../../sim/python'
 import type { FitResult } from '../../sim/types'
 import { Help } from '../controls'
 import { usePresenting } from '../present/context'
@@ -72,7 +73,7 @@ interface PlaygroundProps {
   readouts?: ReactNode
   children?: ReactNode
   /** The playground's current model as a Prophet script, shown below the charts. */
-  python?: string
+  python?: PySnippet
 }
 
 /** Shared layout: controls on the left; intro, readouts, charts and takeaway on the right. */
@@ -125,7 +126,7 @@ export function Playground({ id, controls, result, pending, error, readouts, chi
           </>
         )}
 
-        {python && <PythonPanel code={python} file={`prophet_${id}.py`} />}
+        {python && <PythonPanel snippet={python} title={`Building block: ${text.short}`} what={`The model of the ${text.short} playground, fitted with the real Prophet library.`} file={`prophet_${id}`} />}
 
         <blockquote className="takeaway">
           <b>Takeaway.</b> {text.takeaway}

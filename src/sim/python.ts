@@ -23,8 +23,33 @@ const LOAD = `DATA = "${DATA_URL}"
 df = pd.read_csv(DATA + "nfl_daily_trends.csv", parse_dates=["ds"])  # daily search interest for "NFL", 0-100
 seasons = json.load(urlopen(DATA + "nfl_schedule.json"))["seasons"]   # NFL calendar: phases, Super Bowl, Draft`
 
+/** One step of a snippet: a cell in the notebook, a paragraph in the script. */
+export interface PyCell {
+  title: string
+  code: string
+}
+
+/** A snippet's steps plus what a script or notebook needs around them. */
+export interface PySnippet {
+  /** Comment on top of the script: how to run it. */
+  header: string
+  /** For the notebook's install cell. */
+  packages: string
+  cells: PyCell[]
+}
+
+/** The cells joined into one script under the header comment (a function definition gets PEP 8's blank lines). */
+export function toScript({ header, cells }: PySnippet): string {
+  return header + '\n\n' + cells.map((c) => (c.code.startsWith('def ') ? `\n${c.code}\n` : c.code)).join('\n\n') + '\n'
+}
+
+export const prophetSnippet = (c: ProphetConfig, focus?: PythonFocus): PySnippet => ({ header: HEADER, packages: 'prophet pandas matplotlib', cells: prophetCells(c, focus) })
+
 /** A script that fits `c` with Prophet, prints the app's metrics and plots the forecast and its components. */
-export function prophetPython(c: ProphetConfig, focus?: PythonFocus): string {
+export const prophetPython = (c: ProphetConfig, focus?: PythonFocus): string => toScript(prophetSnippet(c, focus))
+
+/** The same steps as notebook cells. */
+export function prophetCells(c: ProphetConfig, focus?: PythonFocus): PyCell[] {
   const w = c.weekly
   const conditional = w.on && w.conditional
   const phases = conditional || c.regressor.on
@@ -36,15 +61,15 @@ export function prophetPython(c: ProphetConfig, focus?: PythonFocus): string {
   ].filter((e) => !!e)
   const sp = pyFloat(c.seasonalityPriorScale)
   const n = c.periods
-  const out: string[] = []
-  const section = (...lines: string[]) => out.push(lines.join('\n'))
+  const out: PyCell[] = []
+  const section = (title: string, ...lines: string[]) => out.push({ title, code: lines.join('\n') })
 
   const imports = ['import json', 'from urllib.request import urlopen', '', 'import matplotlib.pyplot as plt', 'import numpy as np', 'import pandas as pd', 'from prophet import Prophet']
   if (focus === 'changepoints') imports.push('from prophet.plot import add_changepoints_to_plot')
   if (focus === 'fourier') imports.push('from prophet.plot import plot_seasonality')
   if (focus === 'regressor' && c.regressor.on) imports.push('from prophet.utilities import regressor_coefficients')
-  section(HEADER, '', ...imports)
-  section(LOAD)
+  section('Imports', ...imports)
+  section('Load the data', LOAD)
 
   if (features) {
     const lines = ['def add_features(frame):', '    """Adds the columns the model reads besides ds and y."""', '    frame = frame.copy()']
@@ -76,8 +101,8 @@ export function prophetPython(c: ProphetConfig, focus?: PythonFocus): string {
         `    frame["nfl_season_regressor"] = np.select([reg, post, pre], [1.0, ${pyFloat(c.regressor.postseason)}, ${pyFloat(c.regressor.preseason)}], 0.0)`,
       )
     if (logistic) lines.push(`    frame["cap"] = ${pyFloat(c.cap)}  # logistic growth saturates between floor and cap`, '    frame["floor"] = 0.0')
-    lines.push('    return frame', '')
-    out.push('\n' + lines.join('\n'))
+    lines.push('    return frame')
+    section('Extra columns', ...lines)
   }
 
   if (events.length) {
@@ -86,7 +111,7 @@ export function prophetPython(c: ProphetConfig, focus?: PythonFocus): string {
     lines.push('holidays = pd.concat([')
     for (const e of events) lines.push(`    pd.DataFrame({"holiday": "${e.name}", "ds": ${e.list}, "lower_window": ${-e.lower}, "upper_window": ${e.upper}}),`)
     lines.push('], ignore_index=True)')
-    section(...lines)
+    section('Events', ...lines)
   }
 
   const model = [
@@ -116,11 +141,12 @@ export function prophetPython(c: ProphetConfig, focus?: PythonFocus): string {
     if (w.postseason) add('weekly_post_season', 'post_season', w.fourier)
     add('weekly_off_season', 'off_season', 3)
   }
-  section(...model)
+  section('The model', ...model)
 
   const prep = (frame: string) => (features ? `add_features(${frame})` : frame)
   if (c.validation)
     section(
+      'Fit and predict',
       `# Validation: hold back the last ${n} days, fit on the rest and predict the held-back days`,
       `train, test = df.iloc[:-${n}], df.iloc[-${n}:]`,
       `m.fit(${prep('train')})`,
@@ -130,6 +156,7 @@ export function prophetPython(c: ProphetConfig, focus?: PythonFocus): string {
     )
   else
     section(
+      'Fit and predict',
       `# Forecast: fit on all the data and predict the next ${n} days`,
       `m.fit(${prep('df')})`,
       `future = ${prep(`m.make_future_dataframe(periods=${n})`)}`,
@@ -152,7 +179,7 @@ export function prophetPython(c: ProphetConfig, focus?: PythonFocus): string {
       'near = test["ds"].isin(event_days).to_numpy()',
       'print(f"Event-days MAE  {np.abs(err[near]).mean():6.2f}  ({near.sum()} days)")',
     )
-  section(...metrics)
+  section('Metrics', ...metrics)
 
   const plot = ['fig = m.plot(fc, xlabel="date", ylabel="search interest")  # black dots: training data, blue: fit and forecast']
   if (c.validation) plot.push('plt.plot(test["ds"], test["y"], ".", ms=2, color="tab:red")  # red dots: the held-out days')
@@ -174,9 +201,8 @@ export function prophetPython(c: ProphetConfig, focus?: PythonFocus): string {
   }
   if (focus === 'regressor' && c.regressor.on) plot.push('print(regressor_coefficients(m)[["regressor", "center", "coef"]])  # coef: the effect of one unit of the regressor (a regular-season day)')
   plot.push('plt.show()')
-  section(...plot)
-
-  return out.join('\n\n') + '\n'
+  section('Plots', ...plot)
+  return out
 }
 
 /** What the data page currently shows. */
@@ -192,15 +218,24 @@ export interface DataView {
 }
 
 /** A pandas/matplotlib script for the data page's current view (series or year over year). */
-export function dataPython(v: DataView): string {
-  const out = [`# Run locally:  pip install pandas matplotlib\n\nimport json\nfrom urllib.request import urlopen\n\nimport matplotlib.pyplot as plt\nimport pandas as pd`, LOAD]
+export const dataSnippet = (v: DataView): PySnippet => ({ header: '# Run locally:  pip install pandas matplotlib', packages: 'pandas matplotlib', cells: dataCells(v) })
+
+export const dataPython = (v: DataView): string => toScript(dataSnippet(v))
+
+/** The same steps as notebook cells. */
+export function dataCells(v: DataView): PyCell[] {
+  const out: PyCell[] = [
+    { title: 'Imports', code: 'import json\nfrom urllib.request import urlopen\n\nimport matplotlib.pyplot as plt\nimport pandas as pd' },
+    { title: 'Load the data', code: LOAD },
+  ]
   if (v.tab === 'yoy') {
     const slot =
       v.yoyRes === 'weekly'
         ? 'slot = ((df["ds"] - pd.to_datetime(year.astype(str) + "-05-01")).dt.days // 7).clip(upper=51)  # week since May 1'
         : 'slot = (df["ds"].dt.month - 5) % 12  # month since May'
-    out.push(
-      [
+    out.push({
+      title: 'Year over year',
+      code: [
         '# Year over year: one line per NFL year, which starts in May (after the Draft)',
         'year = df["ds"].dt.year - (df["ds"].dt.month < 5)',
         slot,
@@ -216,8 +251,8 @@ export function dataPython(v: DataView): string {
         'ax.legend()',
         'plt.show()',
       ].join('\n'),
-    )
-    return out.join('\n\n') + '\n'
+    })
+    return out
   }
 
   const lines = [`view = df[(df["ds"] >= "${v.from}") & (df["ds"] <= "${v.to}")].set_index("ds")["y"]`]
@@ -240,6 +275,24 @@ export function dataPython(v: DataView): string {
       '            ax.axvline(pd.Timestamp(s[key]), color=color, lw=0.8, ls="--")',
     )
   lines.push(`ax.set_xlim(pd.Timestamp("${v.from}"), pd.Timestamp("${v.to}"))`, 'ax.set(xlabel="date", ylabel="search interest")', 'plt.show()')
-  out.push(lines.join('\n'))
-  return out.join('\n\n') + '\n'
+  out.push({ title: 'The series', code: lines.join('\n') })
+  return out
+}
+
+/**
+ * A Jupyter notebook (nbformat 4.5) from the cells: an intro, an install cell, then a heading and a code cell per
+ * step. In Google Colab the install is a no-op (Prophet, pandas and matplotlib come preinstalled).
+ */
+export function toNotebook({ cells, packages }: PySnippet, title: string, intro: string): string {
+  const lines = (text: string) => text.split('\n').map((l, i, all) => (i < all.length - 1 ? l + '\n' : l))
+  let id = 0
+  const md = (text: string) => ({ cell_type: 'markdown', id: `cell-${++id}`, metadata: {}, source: lines(text) })
+  const code = (text: string) => ({ cell_type: 'code', id: `cell-${++id}`, metadata: {}, execution_count: null, outputs: [], source: lines(text) })
+  const nb = {
+    nbformat: 4,
+    nbformat_minor: 5,
+    metadata: { kernelspec: { name: 'python3', display_name: 'Python 3', language: 'python' }, language_info: { name: 'python' } },
+    cells: [md(`# ${title}\n\n${intro}`), code(`%pip install -q ${packages}  # preinstalled in Google Colab`), ...cells.flatMap((c) => [md(`## ${c.title}`), code(c.code)])],
+  }
+  return JSON.stringify(nb, null, 1) + '\n'
 }

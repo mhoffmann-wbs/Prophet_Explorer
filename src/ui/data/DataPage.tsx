@@ -4,7 +4,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import { DATA_INTRO, DATA_TABS, DATA_TEXT, DATA_TOUR } from '../../content/data'
 import { fromDay, loadNflTrends, toDay } from '../../sim/data'
-import { dataPython } from '../../sim/python'
+import { dataSnippet } from '../../sim/python'
 import { eventsBetween, resample, summarize, weekdayOf, yearOverYear, type Resolution } from '../../sim/explore'
 import { formatDay } from '../charts/scale'
 import { Check, Segmented } from '../controls'
@@ -220,9 +220,11 @@ export function DataPage() {
 
         {(view.tab === 'series' || view.tab === 'yoy') && (
           <PythonPanel
-            code={dataPython({ ...view, tab: view.tab, from: fromDay(from), to: fromDay(to) })}
+            snippet={dataSnippet({ ...view, tab: view.tab, from: fromDay(from), to: fromDay(to) })}
+            title="NFL search interest"
+            what="The data page's current view with pandas and matplotlib."
             note={PYTHON_TEXT.data}
-            file={`nfl_${view.tab}.py`}
+            file={`nfl_${view.tab}`}
           />
         )}
       </div>

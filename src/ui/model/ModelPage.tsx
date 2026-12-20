@@ -3,7 +3,7 @@ import { BAND_SPLIT, MODEL_INTRO, TAKEAWAY } from '../../content/model'
 import { term } from '../../content/glossary'
 import { DEFAULT_CONFIG } from '../../sim/config'
 import { fromDay, toDay } from '../../sim/data'
-import { prophetPython } from '../../sim/python'
+import { prophetSnippet } from '../../sim/python'
 import { TOUR_STEPS } from '../../sim/tour'
 import type { FitResult } from '../../sim/types'
 import { Help } from '../controls'
@@ -111,7 +111,7 @@ export function ModelPage() {
               <Decomposition result={result} />
             </div>
 
-            <PythonPanel code={prophetPython(config)} />
+            <PythonPanel snippet={prophetSnippet(config)} title="Prophet Explorer: your model" what="Your model from the Model page, fitted with the real Prophet library." />
 
             <blockquote className="takeaway">
               <b>Takeaway.</b> {TAKEAWAY}

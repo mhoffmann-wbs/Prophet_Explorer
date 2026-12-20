@@ -4,21 +4,33 @@ import hljs from 'highlight.js/lib/core'
 import python from 'highlight.js/lib/languages/python'
 import { useMemo, useState } from 'react'
 import { PYTHON_TEXT } from '../../content/python'
+import { toNotebook, toScript, type PySnippet } from '../../sim/python'
 import './python.css'
 
 hljs.registerLanguage('python', python)
 
 interface Props {
-  code: string
-  /** Shown above the code: what the script does. */
+  snippet: PySnippet
+  /** Notebook heading, e.g. "Setup 4: + NFL events". */
+  title: string
+  /** One sentence on what the code does, for the notebook's intro. */
+  what: string
+  /** Shown above the code: how to use it. */
   note?: string
-  /** File name for the download. */
+  /** File name for the downloads, without extension. */
   file?: string
   /** Summary label (defaults to "Show the Python code"). */
   label?: string
 }
 
-export function PythonPanel({ code, note = PYTHON_TEXT.model, file = 'prophet_explorer.py', label = PYTHON_TEXT.summary }: Props) {
+function save(text: string, file: string, type: string) {
+  const url = URL.createObjectURL(new Blob([text], { type }))
+  Object.assign(document.createElement('a'), { href: url, download: file }).click()
+  URL.revokeObjectURL(url)
+}
+
+export function PythonPanel({ snippet, title, what, note = PYTHON_TEXT.model, file = 'prophet_explorer', label = PYTHON_TEXT.summary }: Props) {
+  const code = useMemo(() => toScript(snippet), [snippet])
   const [open, setOpen] = useState(false)
   const [copied, setCopied] = useState(false)
   // Highlight only while open: the code changes with every slider move.
@@ -28,12 +40,6 @@ export function PythonPanel({ code, note = PYTHON_TEXT.model, file = 'prophet_ex
     await navigator.clipboard.writeText(code)
     setCopied(true)
     setTimeout(() => setCopied(false), 1500)
-  }
-  const download = () => {
-    const url = URL.createObjectURL(new Blob([code], { type: 'text/x-python' }))
-    const a = Object.assign(document.createElement('a'), { href: url, download: file })
-    a.click()
-    URL.revokeObjectURL(url)
   }
 
   return (
@@ -50,8 +56,16 @@ export function PythonPanel({ code, note = PYTHON_TEXT.model, file = 'prophet_ex
               <button type="button" className="btn small" onClick={copy}>
                 {copied ? PYTHON_TEXT.copied : PYTHON_TEXT.copy}
               </button>
-              <button type="button" className="btn small" onClick={download}>
+              <button type="button" className="btn small" onClick={() => save(code, `${file}.py`, 'text/x-python')}>
                 {PYTHON_TEXT.download}
+              </button>
+              <button
+                type="button"
+                className="btn small"
+                title={PYTHON_TEXT.notebookHelp}
+                onClick={() => save(toNotebook(snippet, title, PYTHON_TEXT.notebookIntro(what)), `${file}.ipynb`, 'application/x-ipynb+json')}
+              >
+                {PYTHON_TEXT.notebook}
               </button>
             </div>
           </div>

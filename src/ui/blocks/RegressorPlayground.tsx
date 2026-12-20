@@ -3,7 +3,7 @@ import { BLOCKS } from '../../content/blocks'
 import { term } from '../../content/glossary'
 import { REGRESSOR } from '../../sim/features'
 import { phaseOf, type Phase } from '../../sim/nfl/calendar'
-import { prophetPython } from '../../sim/python'
+import { prophetSnippet } from '../../sim/python'
 import { setupById } from '../../sim/setups'
 import type { FitResult, ProphetConfig } from '../../sim/types'
 import { LineChart } from '../charts/MiniCharts'
@@ -50,7 +50,7 @@ export function RegressorPlayground() {
   return (
     <Playground
       id="regressor"
-      python={prophetPython(config, 'regressor')}
+      python={prophetSnippet(config, 'regressor')}
       controls={controls}
       result={r}
       pending={pending}

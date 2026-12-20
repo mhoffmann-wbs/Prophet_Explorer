@@ -4,7 +4,7 @@ import { term } from '../../content/glossary'
 import { toDay } from '../../sim/data'
 import { eventEffects } from '../../sim/inspect'
 import { SEASONS } from '../../sim/nfl/calendar'
-import { prophetPython } from '../../sim/python'
+import { prophetSnippet } from '../../sim/python'
 import { setupById } from '../../sim/setups'
 import type { FitResult } from '../../sim/types'
 import { BarChart, LineChart } from '../charts/MiniCharts'
@@ -68,7 +68,7 @@ export function EventsPlayground() {
   return (
     <Playground
       id="events"
-      python={prophetPython(config, 'events')}
+      python={prophetSnippet(config, 'events')}
       controls={controls}
       result={r}
       pending={pending}

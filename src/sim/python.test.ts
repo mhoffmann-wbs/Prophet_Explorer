@@ -1,11 +1,12 @@
 import { describe, expect, it } from 'vitest'
 import { FIXTURES } from './__fixtures__'
-import { dataPython, prophetPython, pyFloat } from './python'
+import { dataPython, dataSnippet, prophetPython, prophetSnippet, pyFloat, toNotebook, toScript } from './python'
 import { SETUPS } from './setups'
 import type { ProphetConfig } from './types'
 
 // The snippets can't run in CI (no Prophet here). They were run by hand with Prophet 1.6.0 and reproduced every
-// fixture's training, validation and event-days MAE to two decimals. These tests pin the model layout to the fixtures.
+// fixture's training, validation and event-days MAE to two decimals; notebooks downloaded from the app ran the same way
+// in Jupyter (nbclient). These tests pin the model layout to the fixtures and the notebook format.
 
 const added = (code: string) => [...code.matchAll(/add_seasonality\("(\w+)"/g)].map((m) => m[1]).sort()
 
@@ -64,5 +65,27 @@ describe('dataPython', () => {
     expect(code).toContain('// 7')
     expect(code).toContain('highlight = ["2023/24"]')
     expect(dataPython({ ...base, tab: 'yoy', yoyRes: 'monthly' })).toContain('% 12')
+  })
+})
+
+describe('toNotebook', () => {
+  const snippet = prophetSnippet(FIXTURES['setup-7-full-calendar'].config as unknown as ProphetConfig, 'events')
+  const nb = JSON.parse(toNotebook(snippet, 'Setup 7', 'Intro.'))
+  const code = nb.cells.filter((c: { cell_type: string }) => c.cell_type === 'code').map((c: { source: string[] }) => c.source.join(''))
+
+  it('is an nbformat 4.5 notebook with unique cell ids', () => {
+    expect(nb.nbformat).toBe(4)
+    expect(nb.nbformat_minor).toBe(5)
+    expect(new Set(nb.cells.map((c: { id: string }) => c.id)).size).toBe(nb.cells.length)
+    expect(nb.cells[0].source.join('')).toBe('# Setup 7\n\nIntro.')
+  })
+  it('installs the packages, then holds exactly the script cells', () => {
+    expect(code[0]).toMatch(/^%pip install -q prophet pandas matplotlib/)
+    expect(code.slice(1)).toEqual(snippet.cells.map((c) => c.code))
+    expect(toScript(snippet)).toBe(prophetPython(FIXTURES['setup-7-full-calendar'].config as unknown as ProphetConfig, 'events'))
+  })
+  it('works for the data snippets', () => {
+    const data = JSON.parse(toNotebook(dataSnippet({ tab: 'yoy', from: '', to: '', res: 'daily', phases: false, events: false, yoyRes: 'weekly', highlight: [] }), 'Data', 'x'))
+    expect(data.cells[1].source.join('')).toMatch(/^%pip install -q pandas matplotlib/)
   })
 })

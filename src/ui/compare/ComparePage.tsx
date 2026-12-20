@@ -16,7 +16,7 @@ import { CompareChart } from './CompareChart'
 import { aligned, BLOCKS, contribution, daysBetter, errorGap, forecastGap, meanAbs, peak, weekdayProfile, type Block } from './derive'
 import '../model/model.css'
 import './compare.css'
-import { prophetPython } from '../../sim/python'
+import { prophetSnippet } from '../../sim/python'
 import { PythonPanel } from '../python/PythonPanel'
 import { useStageHeight } from '../present/stage'
 
@@ -166,7 +166,14 @@ export function ComparePage({ param }: { param?: string }) {
         </div>
       )}
       {(['a', 'b'] as const).map((side) => (
-        <PythonPanel key={side} code={prophetPython(configs[side])} file={`prophet_model_${side}.py`} label={`Show model ${side.toUpperCase()} as Python code`} />
+        <PythonPanel
+          key={side}
+          snippet={prophetSnippet(configs[side])}
+          title={`A/B compare: model ${side.toUpperCase()}`}
+          what={`Model ${side.toUpperCase()} from the A/B compare page, fitted with the real Prophet library.`}
+          file={`prophet_model_${side}`}
+          label={`Show model ${side.toUpperCase()} as Python code`}
+        />
       ))}
 
       <blockquote className="takeaway">
