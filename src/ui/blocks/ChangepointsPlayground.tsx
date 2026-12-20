@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react'
 import { BLOCKS } from '../../content/blocks'
 import { term } from '../../content/glossary'
 import { changepointRangeEnd, changepointRates } from '../../sim/inspect'
+import { prophetPython } from '../../sim/python'
 import { setupById } from '../../sim/setups'
 import type { FitResult } from '../../sim/types'
 import { BarChart, LineChart } from '../charts/MiniCharts'
@@ -55,6 +56,7 @@ export function ChangepointsPlayground() {
   return (
     <Playground
       id="changepoints"
+      python={prophetPython(config, 'changepoints')}
       controls={controls}
       result={r}
       pending={pending}

@@ -3,11 +3,13 @@ import { BAND_SPLIT, MODEL_INTRO, TAKEAWAY } from '../../content/model'
 import { term } from '../../content/glossary'
 import { DEFAULT_CONFIG } from '../../sim/config'
 import { fromDay, toDay } from '../../sim/data'
+import { prophetPython } from '../../sim/python'
 import { TOUR_STEPS } from '../../sim/tour'
 import type { FitResult } from '../../sim/types'
 import { Help } from '../controls'
 import { usePresenting } from '../present/context'
 import { ModelTourBar } from '../present/ModelTourBar'
+import { PythonPanel } from '../python/PythonPanel'
 import { Decomposition } from './Decomposition'
 import { ExperimentLog } from './ExperimentLog'
 import { useExperiments } from './experiments'
@@ -108,6 +110,8 @@ export function ModelPage() {
             <div className={pending ? 'stale' : ''}>
               <Decomposition result={result} />
             </div>
+
+            <PythonPanel code={prophetPython(config)} />
 
             <blockquote className="takeaway">
               <b>Takeaway.</b> {TAKEAWAY}

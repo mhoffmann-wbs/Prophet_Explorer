@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react'
 import { BLOCKS } from '../../content/blocks'
 import { term } from '../../content/glossary'
 import { harmonics } from '../../sim/inspect'
+import { prophetPython } from '../../sim/python'
 import { setupById } from '../../sim/setups'
 import { BarChart, LineChart } from '../charts/MiniCharts'
 import { monthName } from '../charts/scale'
@@ -48,6 +49,7 @@ export function FourierPlayground() {
   return (
     <Playground
       id="fourier"
+      python={prophetPython(config, 'fourier')}
       controls={controls}
       result={r}
       pending={pending}

@@ -4,6 +4,7 @@ import type { FitResult } from '../../sim/types'
 import { Help } from '../controls'
 import { usePresenting } from '../present/context'
 import { PresenterBar } from '../present/PresenterBar'
+import { PythonPanel } from '../python/PythonPanel'
 import { href } from '../routes'
 import { ChangepointsPlayground } from './ChangepointsPlayground'
 import { EventsPlayground } from './EventsPlayground'
@@ -70,10 +71,12 @@ interface PlaygroundProps {
   error?: string
   readouts?: ReactNode
   children?: ReactNode
+  /** The playground's current model as a Prophet script, shown below the charts. */
+  python?: string
 }
 
 /** Shared layout: controls on the left; intro, readouts, charts and takeaway on the right. */
-export function Playground({ id, controls, result, pending, error, readouts, children }: PlaygroundProps) {
+export function Playground({ id, controls, result, pending, error, readouts, children, python }: PlaygroundProps) {
   const text = BLOCKS[id]
   return (
     <div className="model-page playground">
@@ -121,6 +124,8 @@ export function Playground({ id, controls, result, pending, error, readouts, chi
             <div className={pending ? 'stale' : ''}>{children}</div>
           </>
         )}
+
+        {python && <PythonPanel code={python} file={`prophet_${id}.py`} />}
 
         <blockquote className="takeaway">
           <b>Takeaway.</b> {text.takeaway}

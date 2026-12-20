@@ -16,6 +16,8 @@ import { CompareChart } from './CompareChart'
 import { aligned, BLOCKS, contribution, daysBetter, errorGap, forecastGap, meanAbs, peak, weekdayProfile, type Block } from './derive'
 import '../model/model.css'
 import './compare.css'
+import { prophetPython } from '../../sim/python'
+import { PythonPanel } from '../python/PythonPanel'
 import { useStageHeight } from '../present/stage'
 
 type Side = 'a' | 'b'
@@ -163,6 +165,9 @@ export function ComparePage({ param }: { param?: string }) {
           <BlocksCard a={ra} b={rb} range={viewRange(view, ra)} />
         </div>
       )}
+      {(['a', 'b'] as const).map((side) => (
+        <PythonPanel key={side} code={prophetPython(configs[side])} file={`prophet_model_${side}.py`} label={`Show model ${side.toUpperCase()} as Python code`} />
+      ))}
 
       <blockquote className="takeaway">
         <b>Takeaway.</b> {COMPARE_TAKEAWAY}

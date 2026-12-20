@@ -1,0 +1,72 @@
+.python {
+  padding: 0;
+}
+.python > summary {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 14px;
+}
+.py-badge {
+  font-family: var(--mono);
+  font-size: 11px;
+  font-weight: 600;
+  background: var(--comp-yearly);
+  color: #0b0b0b;
+  border-radius: 4px;
+  padding: 0 5px;
+}
+.py-body {
+  border-top: 1px solid var(--border);
+}
+.py-bar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  padding: 8px 14px;
+}
+.py-bar small {
+  max-width: 85ch;
+}
+.py-actions {
+  display: flex;
+  gap: 6px;
+  flex-shrink: 0;
+}
+.python pre {
+  margin: 0;
+  padding: 12px 14px 14px;
+  overflow-x: auto;
+  font-family: var(--mono);
+  font-size: 12.5px;
+  line-height: 1.55;
+  background: var(--surface-2);
+  border-radius: 0 0 var(--radius) var(--radius);
+}
+/* Syntax colours from the component palette, so both themes stay readable. */
+.python .hljs-keyword,
+.python .hljs-built_in {
+  color: var(--accent);
+}
+.python .hljs-string {
+  color: var(--comp-weekly);
+}
+.python .hljs-number,
+.python .hljs-literal {
+  color: var(--series-b);
+}
+.python .hljs-comment {
+  color: var(--text-3);
+  font-style: italic;
+}
+.python .hljs-title,
+.python .hljs-params {
+  color: var(--comp-regressor);
+}
+@media (max-width: 640px) {
+  .py-bar {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+}

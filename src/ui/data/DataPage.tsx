@@ -4,11 +4,14 @@
 import { useEffect, useMemo, useState } from 'react'
 import { DATA_INTRO, DATA_TABS, DATA_TEXT, DATA_TOUR } from '../../content/data'
 import { fromDay, loadNflTrends, toDay } from '../../sim/data'
+import { dataPython } from '../../sim/python'
 import { eventsBetween, resample, summarize, weekdayOf, yearOverYear, type Resolution } from '../../sim/explore'
 import { formatDay } from '../charts/scale'
 import { Check, Segmented } from '../controls'
 import { usePresenting } from '../present/context'
 import { PresenterBar } from '../present/PresenterBar'
+import { PythonPanel } from '../python/PythonPanel'
+import { PYTHON_TEXT } from '../../content/python'
 import { About, DataTable } from './DataTable'
 import { SeriesChart } from './SeriesChart'
 import { YoyView } from './YoyView'
@@ -214,6 +217,14 @@ export function DataPage() {
           {view.tab === 'table' && <DataTable series={series} from={from} to={to} />}
           {view.tab === 'about' && <About />}
         </section>
+
+        {(view.tab === 'series' || view.tab === 'yoy') && (
+          <PythonPanel
+            code={dataPython({ ...view, tab: view.tab, from: fromDay(from), to: fromDay(to) })}
+            note={PYTHON_TEXT.data}
+            file={`nfl_${view.tab}.py`}
+          />
+        )}
       </div>
     </>
   )

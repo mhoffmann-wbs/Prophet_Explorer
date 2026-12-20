@@ -14,6 +14,8 @@ import { compareHref, href } from '../routes'
 import { useScoreboard } from './useScoreboard'
 import '../model/model.css'
 import './setups.css'
+import { prophetPython } from '../../sim/python'
+import { PythonPanel } from '../python/PythonPanel'
 import { useStageHeight } from '../present/stage'
 
 type Results = Record<string, FitResult>
@@ -338,6 +340,7 @@ function SetupDetail({ setup: s, result: r, base }: { setup: Setup; result?: Fit
           <SetupChart result={r} zoom={zoom} setZoom={setZoom} />
         </>
       )}
+      <PythonPanel code={prophetPython(s.config)} file={`prophet_${s.id.replace(/-/g, '_')}.py`} label={`Show setup ${s.n} as Python code`} />
     </section>
   )
 }
