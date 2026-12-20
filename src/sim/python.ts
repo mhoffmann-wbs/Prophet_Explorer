@@ -193,7 +193,7 @@ export interface DataView {
 
 /** A pandas/matplotlib script for the data page's current view (series or year over year). */
 export function dataPython(v: DataView): string {
-  const out = [`# Run locally:  pip install pandas matplotlib\nimport json\nfrom urllib.request import urlopen\n\nimport matplotlib.pyplot as plt\nimport pandas as pd`, LOAD]
+  const out = [`# Run locally:  pip install pandas matplotlib\n\nimport json\nfrom urllib.request import urlopen\n\nimport matplotlib.pyplot as plt\nimport pandas as pd`, LOAD]
   if (v.tab === 'yoy') {
     const slot =
       v.yoyRes === 'weekly'

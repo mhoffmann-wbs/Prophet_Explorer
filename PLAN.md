@@ -39,7 +39,7 @@ The original adds yearly seasonality manually (period 365.25, with Prophet's bui
 - `features.ts`: Prophet's scaling, changepoint placement (25 evenly spaced over the first `changepoint_range` of the history), Fourier features, holiday columns with windows, standardised regressors, condition masks.
 - `fit.ts`: negative log posterior of Prophet's Stan model with analytic gradients (logistic growth backpropagates through the γ recursion), minimised with damped Gauss-Newton. |δ| is smoothed as √(δ² + 10⁻¹²) and handled by majorize-minimize, and σ is profiled out. L-BFGS (what Stan uses) was tried first and needed 1,000–10,000 iterations (up to 17 s) even with diagonal or Cholesky preconditioning.
 - `trend.ts`: piecewise linear and logistic trends. `uncertainty.ts`: Prophet's vectorized band, exact in the history, 1000 seeded samples in the future. `prophet.ts`: `runProphet(config)` ties it together.
-- `metrics.ts`: MAE, RMSE, MAPE on the validation window.
+- `metrics.ts`: MAE and RMSE on the training data and the validation window, plus the event-days MAE (MAPE was planned but dropped: the series has near-zero days in the off-season, where percentage errors blow up).
 - `worker.ts` + `client.ts`: fits off the main thread, with an LRU cache keyed by `configKey(config)`.
 - `setups.ts` + `setups.test.ts`: see below.
 - Tests: feature builders, gradient check (analytic vs. numeric), fidelity vs. `__fixtures__/`, calendar, setups story.

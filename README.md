@@ -13,6 +13,7 @@ Live: https://mhoffmann-wbs.github.io/Prophet_Explorer/
 - **Building blocks**: four playgrounds that take one block apart: changepoints, Fourier terms, events and the regressor. Each has parameter sweeps.
 - **A/B compare**: two models on one chart. It shows the settings that differ, a metric diff, where B beats A over the year, and each block's contribution in points. Six suggested pairs follow the setup story.
 - **Data**: the series before any model. It has a date filter and summary numbers, the chart with NFL phases and Super Bowl / Draft markers (daily, weekly, monthly), every NFL year on top of each other, the yearly level, a table with CSV export and the NFL calendar.
+- **Python code**: below the charts on every page, a collapsible panel shows the current view as a script for the real Prophet library (or pandas on the Data page). The script changes with the settings and can be copied or downloaded. Run it locally with `pip install prophet pandas matplotlib`.
 - **Presenter mode** (📽 Present): larger type for projectors, and a Step-by-Step bar on every page. Step through it with ◀ ▶, the arrow keys or a presentation clicker (PageUp / PageDown); Home and End jump to the first and last step. On the Model page it builds Prophet block by block and shows each block's change in MAE. On the Data page it gives a tour of the series. On Setups, Building blocks and A/B compare it steps through the setups, the playgrounds and the suggested pairs.
 
 Light and dark mode, English only.
