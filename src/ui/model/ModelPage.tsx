@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { MODEL_INTRO, TAKEAWAY } from '../../content/model'
+import { BAND_SPLIT, MODEL_INTRO, TAKEAWAY } from '../../content/model'
 import { term } from '../../content/glossary'
 import { DEFAULT_CONFIG } from '../../sim/config'
 import { fromDay, toDay } from '../../sim/data'
@@ -45,6 +45,7 @@ export function ModelPage() {
   const [level, setLevel] = useStored<Level>('prophet-explorer:level', 'guided', (v) => v === 'guided' || v === 'advanced')
   const [view, setView] = useState<View>({ kind: 'full' })
   const [showFit, setShowFit] = useState(false)
+  const [showTrendBand, setShowTrendBand] = useState(false)
   const { result, pending, error } = useFit(config)
   const experiments = useExperiments(result)
   const presenting = usePresenting()
@@ -101,7 +102,7 @@ export function ModelPage() {
 
             <ExperimentLog log={experiments.log} current={config.validation ? config : undefined} onLoad={setConfig} onClear={experiments.clear} />
 
-            <ChartCard result={result} pending={pending} view={view} setView={setView} showFit={showFit} setShowFit={setShowFit} />
+            <ChartCard result={result} pending={pending} view={view} setView={setView} showFit={showFit} setShowFit={setShowFit} showTrendBand={showTrendBand} setShowTrendBand={setShowTrendBand} />
 
             <div className={pending ? 'stale' : ''}>
               <Decomposition result={result} />
@@ -125,9 +126,11 @@ interface ChartCardProps {
   setView: (v: View) => void
   showFit: boolean
   setShowFit: (v: boolean) => void
+  showTrendBand: boolean
+  setShowTrendBand: (v: boolean) => void
 }
 
-function ChartCard({ result, pending, view, setView, showFit, setShowFit }: ChartCardProps) {
+function ChartCard({ result, pending, view, setView, showFit, setShowFit, showTrendBand, setShowTrendBand }: ChartCardProps) {
   const [from, to] = viewRange(view, result)
   const validation = result.config.validation
   return (
@@ -155,7 +158,7 @@ function ChartCard({ result, pending, view, setView, showFit, setShowFit }: Char
         </div>
       </header>
       <div className={pending ? 'stale' : ''}>
-        <ForecastChart result={result} from={from} to={to} showFit={showFit} onZoom={(a, b) => setView({ kind: 'custom', from: a, to: b })} />
+        <ForecastChart result={result} from={from} to={to} showFit={showFit} showTrendBand={showTrendBand} onZoom={(a, b) => setView({ kind: 'custom', from: a, to: b })} />
       </div>
       <footer className="chart-foot">
         <span className="key">
@@ -172,8 +175,16 @@ function ChartCard({ result, pending, view, setView, showFit, setShowFit }: Char
         <span className="key">
           <span className="key-band" /> 80% uncertainty interval <Help>{term('uncertaintyInterval')}</Help>
         </span>
+        {showTrendBand && (
+          <span className="key">
+            <span className="key-band trend" /> {BAND_SPLIT.key}
+          </span>
+        )}
         <label className="key fit-toggle">
           <input type="checkbox" checked={showFit} onChange={(e) => setShowFit(e.target.checked)} /> Show the fit on the training data
+        </label>
+        <label className="key fit-toggle">
+          <input type="checkbox" checked={showTrendBand} onChange={(e) => setShowTrendBand(e.target.checked)} /> {BAND_SPLIT.label} <Help>{BAND_SPLIT.help}</Help>
         </label>
         <span className="muted hint">Drag across the chart to zoom in.</span>
       </footer>

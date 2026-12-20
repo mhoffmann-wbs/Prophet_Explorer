@@ -88,9 +88,6 @@
 .scoreboard-table .chip {
   margin: 1px 4px 1px 0;
 }
-.nowrap {
-  white-space: nowrap;
-}
 /* Selected setup */
 .setup-detail {
   padding: 12px 16px 14px;
@@ -141,11 +138,6 @@
 .setup-stat b {
   font-size: 20px;
   font-variant-numeric: tabular-nums;
-}
-.spinner.inline {
-  display: inline-block;
-  vertical-align: -2px;
-  margin-right: 4px;
 }
 .chart-note {
   margin: 4px 0 0;

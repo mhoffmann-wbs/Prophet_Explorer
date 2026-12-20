@@ -93,11 +93,6 @@
   border-radius: 8px;
   font-size: 13px;
 }
-.spinner.inline {
-  display: inline-block;
-  vertical-align: -2px;
-  margin-right: 4px;
-}
 .grid-table tr.current td {
   background: var(--accent-soft);
 }

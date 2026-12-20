@@ -38,6 +38,12 @@
 .chart .band {
   fill: var(--series-band);
 }
+.chart .band-trend {
+  fill: color-mix(in srgb, var(--series-forecast) 32%, transparent);
+  stroke: var(--series-forecast);
+  stroke-width: 0.75;
+  stroke-opacity: 0.6;
+}
 .chart .line-actual {
   fill: none;
   stroke: var(--series-actual);

@@ -7,7 +7,9 @@ import { makeObjective, type FitInput } from './fit'
 import { phaseOf } from './nfl/calendar'
 import { changepointRows, runProphet } from './prophet'
 import { SETUPS } from './setups'
+import { linearTrend, logisticTrend } from './trend'
 import type { FitResult, ProphetConfig } from './types'
+import { uncertaintyBand } from './uncertainty'
 
 const SETUP_IDS = SETUPS.map((s) => s.id)
 
@@ -43,6 +45,19 @@ export function fitInputFor(f: Fixture): FitInput {
     tau: c.changepointPriorScale,
     cap: c.growth === 'logistic' ? new Float64Array(nTrain).fill(c.cap / yScale) : undefined,
   }
+}
+
+/** Prophet's trend band recomputed by our sampler from Prophet's own fitted parameters, on the rows of `r`. */
+export function trendBandAt(f: Fixture, r: FitResult): { lower: Float64Array; upper: Float64Array } {
+  const c = f.config as unknown as ProphetConfig
+  const { k, m, delta, sigmaObs } = f.params
+  const t = Float64Array.from(r.day, (d) => (d - r.scaling.startDay) / r.scaling.tScaleDays)
+  const tChange = Float64Array.from(r.changepoints, (cp) => cp.t)
+  const cap = c.growth === 'logistic' ? new Float64Array(t.length).fill(c.cap / r.scaling.yScale) : undefined
+  const trend = cap ? logisticTrend(t, cap, k, m, delta, tChange) : linearTrend(t, k, m, delta, tChange)
+  const zeros = new Float64Array(t.length)
+  const yhat = trend.map((v) => v * r.scaling.yScale)
+  return uncertaintyBand({ growth: c.growth, t, trend, additiveTerms: zeros, multiplicativeTerms: zeros, yhat, yScale: r.scaling.yScale, sigmaObs, k, m, delta: Float64Array.from(delta), tChange, cap }).trend
 }
 
 /** The objective at Prophet's own fitted parameters and at ours. */

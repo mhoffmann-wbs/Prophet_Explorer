@@ -190,7 +190,7 @@ def run(cid: str, c: dict, data: pd.DataFrame) -> dict:
             "eventDays": int(ev.sum()),
         }
 
-    skip = {"ds", "cap", "floor"} | {col for col in fc.columns if col.endswith(("_lower", "_upper")) and col not in ("yhat_lower", "yhat_upper")}
+    skip = {"ds", "cap", "floor"} | {col for col in fc.columns if col.endswith(("_lower", "_upper")) and col not in ("yhat_lower", "yhat_upper", "trend_lower", "trend_upper")}
     cols = [col for col in fc.columns if col not in skip]
     rows = fc.iloc[::ROW_STRIDE]
     p = m.params

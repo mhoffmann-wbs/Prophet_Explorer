@@ -34,11 +34,26 @@ export interface UncertaintyInput {
 /** Two-sided normal quantile for INTERVAL_WIDTH = 0.8. */
 const Z_80 = 1.2815515655446004
 
-export function uncertaintyBand(inp: UncertaintyInput): { lower: Float64Array; upper: Float64Array } {
+export interface Band {
+  lower: Float64Array
+  upper: Float64Array
+}
+
+export interface UncertaintyBands extends Band {
+  /** Prophet's trend_lower / trend_upper: the interval of the sampled trends alone (data units). */
+  trend: Band
+  /** The interval yhat would have with trend uncertainty only, i.e. without observation noise. */
+  trendOnly: Band
+}
+
+export function uncertaintyBand(inp: UncertaintyInput): UncertaintyBands {
   const { t, trend, additiveTerms, multiplicativeTerms, yhat, yScale, sigmaObs } = inp
   const n = t.length
   const lower = new Float64Array(n)
   const upper = new Float64Array(n)
+  // In the history the trend is fixed: both trend bands collapse onto their lines.
+  const trendBand = { lower: trend.map((v) => v * yScale), upper: trend.map((v) => v * yScale) }
+  const trendOnly = { lower: Float64Array.from(yhat), upper: Float64Array.from(yhat) }
   const noise = sigmaObs * yScale
   let first = n
   for (let i = 0; i < n; i++) {
@@ -47,7 +62,7 @@ export function uncertaintyBand(inp: UncertaintyInput): { lower: Float64Array; u
     upper[i] = yhat[i] + Z_80 * noise
   }
   const nF = n - first
-  if (nF === 0) return { lower, upper }
+  if (nF === 0) return { lower, upper, trend: trendBand, trendOnly }
 
   const samples = inp.samples ?? UNCERTAINTY_SAMPLES
   const rand = rng(inp.seed ?? 42)
@@ -89,6 +104,8 @@ export function uncertaintyBand(inp: UncertaintyInput): { lower: Float64Array; u
   }
 
   const ys = new Float64Array(samples)
+  const trs = new Float64Array(samples)
+  const ysTrend = new Float64Array(samples)
   const lowerP = (100 * (1 - INTERVAL_WIDTH)) / 2
   const upperP = (100 * (1 + INTERVAL_WIDTH)) / 2
   // Noise per (sample, row), drawn in a fixed order so results don't depend on loop layout.
@@ -98,13 +115,21 @@ export function uncertaintyBand(inp: UncertaintyInput): { lower: Float64Array; u
     const r = first + i
     for (let s = 0; s < samples; s++) {
       const tr = (trend[r] + trendDev[s * nF + i]) * yScale
-      ys[s] = tr * (1 + multiplicativeTerms[r]) + additiveTerms[r] + noiseDraws[s * nF + i]
+      trs[s] = tr
+      ysTrend[s] = tr * (1 + multiplicativeTerms[r]) + additiveTerms[r]
+      ys[s] = ysTrend[s] + noiseDraws[s * nF + i]
     }
     ys.sort()
+    trs.sort()
+    ysTrend.sort()
     lower[r] = percentileSorted(ys, lowerP)
     upper[r] = percentileSorted(ys, upperP)
+    trendBand.lower[r] = percentileSorted(trs, lowerP)
+    trendBand.upper[r] = percentileSorted(trs, upperP)
+    trendOnly.lower[r] = percentileSorted(ysTrend, lowerP)
+    trendOnly.upper[r] = percentileSorted(ysTrend, upperP)
   }
-  return { lower, upper }
+  return { lower, upper, trend: trendBand, trendOnly }
 }
 
 /** Prophet's _logistic_uncertainty: replays the fitted changepoints on a daily grid, then the sampled future ones. */

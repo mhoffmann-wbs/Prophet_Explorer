@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { fitFixture, fixtureList, objectiveAtBoth } from './testkit'
+import { fitFixture, fixtureList, objectiveAtBoth, trendBandAt } from './testkit'
 
 // The TS engine against real Prophet 1.6.0 (src/sim/__fixtures__, from scripts/export_reference.py).
 // Layout must match exactly; numbers within tolerances. Don't loosen a tolerance without saying why in PLAN.md.
@@ -22,7 +22,7 @@ describe.each(fixtureList())('$id', (f) => {
     expect(r.nTrain).toBe(f.scaling.nTrain)
     expect([...r.holidayNames].sort()).toEqual([...f.trainHolidays].sort())
     expect(r.ds.filter((_, i) => i % f.forecast.stride === 0)).toEqual(f.forecast.ds)
-    const prophetComponents = Object.keys(f.forecast).filter((k) => !['ds', 'stride', 'yhat', 'yhat_lower', 'yhat_upper', 'trend'].includes(k))
+    const prophetComponents = Object.keys(f.forecast).filter((k) => !['ds', 'stride', 'yhat', 'yhat_lower', 'yhat_upper', 'trend', 'trend_lower', 'trend_upper'].includes(k))
     expect(Object.keys(r.components).sort()).toEqual(prophetComponents.sort())
     for (const mode of ['additive', 'multiplicative'] as const) expect([...r.modes[mode]].sort()).toEqual(f.modes[mode])
     const reg = f.scaling.regressor.nfl_season_regressor
@@ -67,5 +67,29 @@ describe.each(fixtureList())('$id', (f) => {
     }
     expect(split((i) => i < r.nTrain)).toBeCloseTo(1, 1)
     expect(Math.abs(split((i) => i >= r.nTrain) - 1)).toBeLessThan(0.03)
+  })
+
+  it('samples a trend band of the same width from the same parameters', () => {
+    // Our MAP point can split the trend between k and the deltas differently from Stan's (both reach the same
+    // forecast), and the band's width scales with mean |delta|. So the sampler is checked on Prophet's own
+    // parameters. The band is a 10th/90th percentile of rare simulated changepoints drawn with another RNG than
+    // numpy's (measured within 1.2% on every fixture), hence ±10% on the mean future width.
+    const band = trendBandAt(f, r)
+    const fut = rows.flatMap((i, j) => (i >= r.nTrain ? [[i, j]] : []))
+    const ours = fut.reduce((s, [i]) => s + band.upper[i] - band.lower[i], 0) / fut.length
+    const theirs = fut.reduce((s, [, j]) => s + f.forecast.trend_upper[j] - f.forecast.trend_lower[j], 0) / fut.length
+    expect(ours / theirs).toBeGreaterThan(0.9)
+    expect(ours / theirs).toBeLessThan(1.1)
+  })
+
+  it('keeps the trend band and the trend-only band on their lines in the history', () => {
+    for (let i = 0; i < r.nTrain; i++) {
+      expect(r.trendLower[i]).toBe(r.trendUpper[i])
+      expect(r.trendOnlyLower[i]).toBe(r.yhat[i])
+    }
+    for (let i = r.nTrain; i < r.ds.length; i++) {
+      expect(r.trendLower[i]).toBeLessThanOrEqual(r.trend[i] + 1e-9)
+      expect(r.trendOnlyUpper[i] - r.trendOnlyLower[i]).toBeLessThan(r.yhatUpper[i] - r.yhatLower[i])
+    }
   })
 })

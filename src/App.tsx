@@ -1,13 +1,15 @@
-import { useEffect, useState } from 'react'
-import { ModelPage } from './ui/model/ModelPage'
+import { lazy, Suspense, useEffect, useState } from 'react'
 import { Home } from './ui/pages/Home'
-import { SetupsPage } from './ui/setups/SetupsPage'
-import { BlocksPage } from './ui/blocks/BlocksPage'
-import { ComparePage } from './ui/compare/ComparePage'
-import { DataPage } from './ui/data/DataPage'
 import { PresenterContext } from './ui/present/context'
 import { href, ROUTES, useRoute } from './ui/routes'
 import './App.css'
+
+// Each page is its own chunk, loaded when it is first opened, so the start page doesn't wait for all of them.
+const ModelPage = lazy(() => import('./ui/model/ModelPage').then((m) => ({ default: m.ModelPage })))
+const SetupsPage = lazy(() => import('./ui/setups/SetupsPage').then((m) => ({ default: m.SetupsPage })))
+const BlocksPage = lazy(() => import('./ui/blocks/BlocksPage').then((m) => ({ default: m.BlocksPage })))
+const ComparePage = lazy(() => import('./ui/compare/ComparePage').then((m) => ({ default: m.ComparePage })))
+const DataPage = lazy(() => import('./ui/data/DataPage').then((m) => ({ default: m.DataPage })))
 
 /** Prophet's building blocks; the same colours mark them in every chart. */
 const LEGEND = [
@@ -74,6 +76,7 @@ export default function App() {
 
       <main className="page">
         <PresenterContext.Provider value={presenter.on}>
+        <Suspense fallback={<p className="muted page-loading">Loading…</p>}>
         {route.id === 'home' ? (
           <Home />
         ) : route.id === 'model' ? (
@@ -87,6 +90,7 @@ export default function App() {
         ) : (
           <DataPage />
         )}
+        </Suspense>
         </PresenterContext.Provider>
       </main>
     </div>

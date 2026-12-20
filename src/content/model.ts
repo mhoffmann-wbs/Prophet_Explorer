@@ -13,6 +13,13 @@ export const MODEL_INTRO = {
 export const TAKEAWAY =
   'Prophet shines when you tell it about the domain, but not every piece of domain knowledge helps. The NFL events fix their own few days. The season regressor adds almost nothing, because the yearly seasonality already knows when the season is. The big win is a weekly pattern that depends on the season phase (advanced: Conditional weekly patterns), because game days only matter when there are games.'
 
+/** The "Split the band" toggle on the forecast chart. Claims checked in src/sim/band.test.ts. */
+export const BAND_SPLIT = {
+  label: 'Split the band',
+  key: 'From the trend',
+  help: 'The band has two sources. Noise: the data scatters around the fit by about the same amount every day, so this part is as wide in the history as in the future. Trend: Prophet assumes the trend may keep changing as often and as strongly as it did in the history, and simulates 1,000 possible futures. Only this part (the darker band) grows with the horizon. On this series it is tiny for every setup (under 2 points of a 10–28 point band after a year), so the band hardly fans out. To see the fan, set Trend flexibility to 0.5 and forecast 5 years: the band becomes more than three times as wide as in the history, almost all of it from the trend.',
+}
+
 /** How to read each decomposition chart. */
 export const DECOMP = {
   trend:

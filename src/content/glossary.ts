@@ -42,7 +42,7 @@ export const GLOSSARY = {
     'Linear: the trend can grow without limit. Logistic: the trend flattens out as it approaches a cap (a saturation level), like a market that runs out of new customers.',
   cap: 'Logistic growth only: the level the trend can approach but never cross.',
   uncertaintyInterval:
-    'The band in which Prophet expects 80% of the actual values. It combines the noise around the fit with the chance that the trend changes again in the future.',
+    'The band in which Prophet expects 80% of the actual values. It combines the noise around the fit with the chance that the trend changes again in the future. In the training history only the noise counts; “Split the band” under the chart shows how much the trend adds.',
 } as const
 
 export type Term = keyof typeof GLOSSARY

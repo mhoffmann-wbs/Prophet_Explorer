@@ -203,3 +203,29 @@ pre {
   color: var(--text-3);
   margin: 0 0 6px;
 }
+
+/* Shared by several pages. Pages load their own CSS lazily, so anything used on more than one page lives here. */
+.spinner {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  border: 2px solid var(--border);
+  border-top-color: var(--accent);
+  animation: spin 0.8s linear infinite;
+}
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+.spinner.inline {
+  display: inline-block;
+  vertical-align: -2px;
+  margin-right: 4px;
+}
+.nowrap {
+  white-space: nowrap;
+}
+.page-loading {
+  padding: 24px 0;
+}

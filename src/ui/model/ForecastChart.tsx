@@ -11,6 +11,8 @@ interface Props {
   to: number
   /** Also draw the model's fit on the training data (thin line). */
   showFit: boolean
+  /** Draw the part of the band that comes from trend uncertainty (future rows only). */
+  showTrendBand?: boolean
   onZoom: (from: number, to: number) => void
   height?: number
 }
@@ -23,7 +25,7 @@ const scales = (box: Box, d0: number, d1: number, domain: [number, number]) => (
   y: linear(domain[0], domain[1], box.height - box.bottom, box.top),
 })
 
-export function ForecastChart({ result: r, from, to, showFit, onZoom, height = 420 }: Props) {
+export function ForecastChart({ result: r, from, to, showFit, showTrendBand = false, onZoom, height = 420 }: Props) {
   const [wrapRef, width] = useWidth<HTMLDivElement>()
   const svgRef = useRef<SVGSVGElement>(null)
   const [hover, setHover] = useState<number>()
@@ -59,12 +61,14 @@ export function ForecastChart({ result: r, from, to, showFit, onZoom, height = 4
     const winStart = Math.max(r.nTrain, i0)
     return {
       band: areaPath(r.day, r.yhatLower, r.yhatUpper, x, y, i0, i1),
+      // In the history the trend-only band is the yhat line itself, so start at the last training day.
+      trendBand: showTrendBand && winStart < i1 ? areaPath(r.day, r.trendOnlyLower, r.trendOnlyUpper, x, y, Math.max(i0, winStart - 1), i1) : '',
       train: linePath(r.day, r.y, x, y, i0, trainEnd),
       fit: showFit && i0 < trainEnd ? linePath(r.day, r.yhat, x, y, i0, trainEnd) : '',
       // Start the prediction at the last training day, so the line joins the history.
       pred: winStart < i1 ? linePath(r.day, r.yhat, x, y, Math.max(i0, winStart - 1), i1) : '',
     }
-  }, [r, i0, i1, d0, d1, width, height, domain, showFit])
+  }, [r, i0, i1, d0, d1, width, height, domain, showFit, showTrendBand])
 
   const pxPerDay = innerW(box) / Math.max(1, d1 - d0)
   const dotR = Math.min(3.5, Math.max(1.1, pxPerDay * 0.4))
@@ -125,6 +129,7 @@ export function ForecastChart({ result: r, from, to, showFit, onZoom, height = 4
           </g>
         )}
         <path className="band" d={paths.band} />
+        {paths.trendBand && <path className="band-trend" d={paths.trendBand} />}
         <path className="line-actual" d={paths.train} />
         {paths.fit && <path className="line-fit" d={paths.fit} />}
         {validation && hasWindow && (
@@ -145,12 +150,12 @@ export function ForecastChart({ result: r, from, to, showFit, onZoom, height = 4
         )}
         {drag && Math.abs(drag.b - drag.a) > 0 && <rect className="brush" x={x(Math.min(drag.a, drag.b))} y={box.top} width={Math.abs(x(drag.b) - x(drag.a))} height={innerH(box)} />}
       </svg>
-      {hover !== undefined && !drag && <Tooltip r={r} i={hover} left={hx} width={width} />}
+      {hover !== undefined && !drag && <Tooltip r={r} i={hover} left={hx} width={width} showTrendBand={showTrendBand} />}
     </div>
   )
 }
 
-function Tooltip({ r, i, left, width }: { r: FitResult; i: number; left: number; width: number }) {
+function Tooltip({ r, i, left, width, showTrendBand }: { r: FitResult; i: number; left: number; width: number; showTrendBand: boolean }) {
   const actual = r.y[i]
   const pred = r.yhat[i]
   const has = Number.isFinite(actual)
@@ -166,6 +171,7 @@ function Tooltip({ r, i, left, width }: { r: FitResult; i: number; left: number;
           {has && <Row label="Actual" value={actual.toFixed(1)} />}
           <Row label="Predicted" value={pred.toFixed(1)} />
           <Row label="80% interval" value={`${r.yhatLower[i].toFixed(1)} – ${r.yhatUpper[i].toFixed(1)}`} />
+          {showTrendBand && i >= r.nTrain && <Row label="From the trend" value={`${r.trendOnlyLower[i].toFixed(1)} – ${r.trendOnlyUpper[i].toFixed(1)}`} />}
           {has && <Row label="Delta" value={(delta >= 0 ? '+' : '') + delta.toFixed(1)} />}
           {has && actual !== 0 && <Row label="Error" value={`${((Math.abs(delta) / actual) * 100).toFixed(1)}%`} />}
         </tbody>

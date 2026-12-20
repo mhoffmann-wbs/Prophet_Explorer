@@ -96,6 +96,15 @@ export interface FitResult {
   yhatLower: number[]
   yhatUpper: number[]
   trend: number[]
+  /** Prophet's trend_lower / trend_upper: the 80% interval of the sampled trends (equal to `trend` in the history). */
+  trendLower: number[]
+  trendUpper: number[]
+  /**
+   * The 80% interval of yhat from trend uncertainty alone (no observation noise). Equal to `yhat` in the
+   * history; in the future it is the part of the band that grows with the horizon.
+   */
+  trendOnlyLower: number[]
+  trendOnlyUpper: number[]
   /**
    * One series per component, in data units for additive components and as a relative factor for
    * multiplicative ones (Prophet's convention): each seasonality, each holiday, `holidays`, the regressor,
