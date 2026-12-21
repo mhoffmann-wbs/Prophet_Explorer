@@ -10,6 +10,7 @@ import { href } from '../routes'
 import { ChangepointsPlayground } from './ChangepointsPlayground'
 import { EventsPlayground } from './EventsPlayground'
 import { FourierPlayground } from './FourierPlayground'
+import { HolidaysPlayground } from './HolidaysPlayground'
 import { RegressorPlayground } from './RegressorPlayground'
 import '../model/model.css'
 import './blocks.css'
@@ -18,6 +19,7 @@ const PLAYGROUNDS: Record<BlockId, () => ReactNode> = {
   changepoints: () => <ChangepointsPlayground />,
   fourier: () => <FourierPlayground />,
   events: () => <EventsPlayground />,
+  holidays: () => <HolidaysPlayground />,
   regressor: () => <RegressorPlayground />,
 }
 
@@ -49,7 +51,7 @@ export function BlocksPage({ param }: { param?: string }) {
       <nav className="block-tabs" aria-label="Building blocks">
         {BLOCK_IDS.map((b) => (
           <a key={b} href={href('blocks', b)} className={'block-tab' + (b === id ? ' active' : '')} aria-current={b === id ? 'page' : undefined}>
-            <span className={`swatch comp-${BLOCK_COMP[b]}`} /> {BLOCKS[b].short}
+            <span className={`swatch comp-${BLOCKS[b].comp}`} /> {BLOCKS[b].short}
           </a>
         ))}
         <span className="muted small block-tabs-note">{BLOCKS_INTRO}</span>
@@ -60,8 +62,6 @@ export function BlocksPage({ param }: { param?: string }) {
     </>
   )
 }
-
-const BLOCK_COMP: Record<BlockId, string> = { changepoints: 'trend', fourier: 'yearly', events: 'events', regressor: 'regressor' }
 
 interface PlaygroundProps {
   id: BlockId

@@ -1,7 +1,9 @@
-// Inspector data for the playgrounds, derived from a FitResult: Fourier waves, changepoint rates, event effects.
+// Inspector data for the playgrounds, derived from a FitResult: Fourier waves, changepoint rates, event and holiday
+// effects.
 // Pure functions of the fitted parameters, so the UI never redoes model maths. inspect.test.ts checks that each one
 // adds back up to the component the engine computed.
-import { seasonalitiesOf } from './features'
+import { toDay } from './data'
+import { COUNTRY_HOLIDAYS, seasonalitiesOf } from './features'
 import type { FitResult } from './types'
 
 /** Data units per fitted unit: points for additive components, a share of the trend for multiplicative ones. */
@@ -70,4 +72,29 @@ export function eventEffects(r: FitResult, name: string): { offset: number; effe
   return r.columns
     .flatMap((c, j) => (c.component === name ? [{ offset: Number(c.name.split('_delim_')[1]), effect: f * r.params.beta[j] }] : []))
     .sort((a, b) => a.offset - b.offset)
+}
+
+export interface HolidayEffect {
+  name: string
+  /** The fitted effect on the holiday's date (country holidays have a one-day window), in the component's unit. */
+  effect: number
+  /** Every date of the holiday in the model's rows (training and validation / forecast), as days since the epoch. */
+  days: number[]
+}
+
+/** The fitted effect of each country holiday, in calendar order (by the date of its first occurrence in the year). */
+export function countryHolidayEffects(r: FitResult): HolidayEffect[] {
+  const country = r.config.countryHolidays
+  if (!country) return []
+  const first = r.day[0]
+  const last = r.day[r.day.length - 1]
+  const byName = new Map<string, number[]>()
+  for (const [ds, name] of COUNTRY_HOLIDAYS[country]) {
+    const d = toDay(ds)
+    if (d >= first && d <= last && r.holidayNames.includes(name)) byName.set(name, [...(byName.get(name) ?? []), d])
+  }
+  const dayOfYear = (d: number) => (d - Date.UTC(new Date(d * 86_400_000).getUTCFullYear(), 0, 1) / 86_400_000)
+  return [...byName]
+    .map(([name, days]) => ({ name, days, effect: eventEffects(r, name).find((e) => e.offset === 0)?.effect ?? 0 }))
+    .sort((a, b) => dayOfYear(a.days[0]) - dayOfYear(b.days[0]))
 }

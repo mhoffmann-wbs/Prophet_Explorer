@@ -35,7 +35,8 @@ export interface ModelSpec {
   columns: FeatureColumn[]
 }
 
-const COUNTRY_HOLIDAYS = holidaysJson.countries as Record<Country, [string, string][]>
+/** Prophet's holiday calendar per country: [date, name] pairs, 2009–2030. */
+export const COUNTRY_HOLIDAYS = holidaysJson.countries as Record<Country, [string, string][]>
 
 const onSeason = (p: Phase) => p === 'regular' || p === 'post'
 

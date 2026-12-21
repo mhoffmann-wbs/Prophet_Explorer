@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react'
+import { COUNTRY_NAMES } from '../../content/countries'
 import { term } from '../../content/glossary'
 import { configKey, DEFAULT_CONFIG } from '../../sim/config'
 import { COUNTRIES, type Country, type ProphetConfig } from '../../sim/types'
@@ -7,16 +8,6 @@ import { Check, Help, Segmented, Slider } from '../controls'
 import { href } from '../routes'
 
 export type Level = 'guided' | 'advanced'
-
-const COUNTRY_NAMES: Record<Country, string> = {
-  US: 'United States',
-  CA: 'Canada',
-  GB: 'United Kingdom',
-  DE: 'Germany',
-  FR: 'France',
-  JP: 'Japan',
-  AU: 'Australia',
-}
 
 interface Props {
   config: ProphetConfig

@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest'
 import { fixture } from './__fixtures__'
 import { toDay } from './data'
-import { changepointRangeEnd, changepointRates, eventEffects, harmonics } from './inspect'
+import { changepointRangeEnd, changepointRates, countryHolidayEffects, eventEffects, harmonics } from './inspect'
+import { runProphet } from './prophet'
 import { SUPER_BOWL_DATES } from './nfl/calendar'
 import { fitFixture } from './testkit'
 
@@ -45,5 +46,13 @@ describe('inspectors', () => {
       const sb = toDay(SUPER_BOWL_DATES.find((d) => d.startsWith('2020'))!)
       for (const e of effects) expect(e.effect).toBeCloseTo(r.components.superbowl[r.day.indexOf(sb + e.offset)], 9)
     }
+  })
+
+  it('country holiday effects are the component on every date of the holiday', () => {
+    const r = runProphet({ ...fixture('setup-4-events').config, countryHolidays: 'US' } as never)
+    const effects = countryHolidayEffects(r)
+    expect(effects.map((e) => e.name).sort()).toEqual(r.holidayNames.filter((n) => n !== 'superbowl' && n !== 'nfl_draft').sort())
+    expect(effects[0].name).toBe("New Year's Day")
+    for (const e of effects) for (const d of e.days) expect(r.components[e.name][r.day.indexOf(d)]).toBeCloseTo(e.effect, 9)
   })
 })

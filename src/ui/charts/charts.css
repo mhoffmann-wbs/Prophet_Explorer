@@ -159,6 +159,7 @@
 .chart .stroke-regressor { fill: none; stroke: var(--comp-regressor); stroke-width: 2; }
 .chart circle.stroke-trend { fill: var(--comp-trend); }
 .chart circle.stroke-yearly { fill: var(--comp-yearly); }
+.chart circle.stroke-weekly { fill: var(--comp-weekly); stroke: var(--surface); stroke-width: 1.5; }
 .chart circle.stroke-regressor { fill: var(--comp-regressor); }
 .fill-weekly { fill: var(--comp-weekly); background: var(--comp-weekly); }
 .fill-yearly { fill: var(--comp-yearly); background: var(--comp-yearly); }
@@ -220,7 +221,8 @@
 .chart .stroke-forecast { fill: none; stroke: var(--series-forecast); stroke-width: 2; }
 .chart .stroke-faint { fill: none; stroke: var(--text-3); stroke-width: 1.5; opacity: 0.7; stroke-dasharray: 4 3; }
 .chart .stroke-thin { fill: none; stroke: var(--text-2); stroke-width: 1; opacity: 0.8; }
-.chart .stroke-yearly.thick { stroke-width: 3; }
+.chart .stroke-yearly.thick,
+.chart .stroke-weekly.thick { stroke-width: 3; }
 .chart .stroke-forecast.dashed-sum { stroke-dasharray: 6 3; }
 .chart circle.stroke-forecast { fill: var(--series-forecast); }
 .chart circle.stroke-actual { fill: var(--series-actual); }

@@ -42,6 +42,8 @@ describe('prophetPython', () => {
     expect(prophetPython(c, 'fourier')).toContain('plot_seasonality(m, "yearly")')
     expect(prophetPython(c, 'events')).toContain('range(-1, 2)')
     expect(prophetPython(c, 'regressor')).toContain('regressor_coefficients(m)')
+    expect(prophetPython({ ...c, countryHolidays: 'US' }, 'holidays')).toContain('m.train_holiday_names')
+    expect(prophetPython(c, 'fourier')).toContain('plot_seasonality(m, "weekly")')
   })
 
   it('writes floats as Python floats without slider noise', () => {

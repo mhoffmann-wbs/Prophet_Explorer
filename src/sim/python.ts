@@ -8,7 +8,7 @@ import type { ProphetConfig } from './types'
 export const DATA_URL = 'https://raw.githubusercontent.com/mhoffmann-wbs/Prophet_Explorer/main/src/data/'
 
 /** Extra lines for a building-block playground: the inspection that playground is about. */
-export type PythonFocus = 'changepoints' | 'fourier' | 'events' | 'regressor'
+export type PythonFocus = 'changepoints' | 'fourier' | 'events' | 'holidays' | 'regressor'
 
 /** Python literal for a float setting: 10 → 10.0, slider noise like 0.8200000000000001 → 0.82. */
 export const pyFloat = (v: number): string => {
@@ -191,6 +191,14 @@ export function prophetCells(c: ProphetConfig, focus?: PythonFocus): PyCell[] {
     )
   plot.push('m.plot_components(fc)')
   if (focus === 'fourier' && c.yearly.on) plot.push(`plot_seasonality(m, "yearly")  # one year of the curve: the sum of ${2 * c.yearly.fourier} sine and cosine waves`)
+  if (focus === 'fourier' && c.weekly.on && !c.weekly.conditional)
+    plot.push(`plot_seasonality(m, "weekly")  # one week of the curve: the sum of ${2 * c.weekly.fourier} sine and cosine waves`)
+  if (focus === 'holidays' && c.countryHolidays)
+    plot.push(
+      `# Each ${c.countryHolidays} holiday's effect${c.seasonalityMode === 'multiplicative' ? ' (multiplicative: a relative change)' : ', in search-interest points'}: one number, added on its date every year`,
+      'country = [h for h in m.train_holiday_names if h not in ("superbowl", "nfl_draft")]',
+      'print(pd.Series({h: round(float(fc.loc[fc[h].abs().idxmax(), h]), 2) for h in country}).sort_values().to_string())',
+    )
   if (focus === 'events' && events.length) {
     plot.push(`# Each event's effect per day of its window${c.seasonalityMode === 'multiplicative' ? ' (multiplicative: a relative change)' : ', in search-interest points'}`, 'by_day = fc.set_index("ds")')
     for (const e of events)
