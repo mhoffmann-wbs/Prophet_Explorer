@@ -21,6 +21,9 @@ export interface Pair {
   question: string
   /** What to look at, standing on its own. */
   lookAt: string
+  /** Settings B adds on top of its setup (for a comparison no named setup covers), and how its label says so. */
+  bPatch?: Partial<ProphetConfig>
+  bSuffix?: string
 }
 
 /** Suggested comparisons, in the order of the setup story. Setup ids as in src/sim/setups.ts. */
@@ -40,6 +43,16 @@ export const PAIRS: Pair[] = [
     question: 'Do the Super Bowl and the Draft earn their place?',
     lookAt:
       'The MAE hardly moves, but the event-days MAE drops a lot. “Where B wins” is flat all year except for two bumps: early February (Super Bowl) and late April (Draft).',
+  },
+  {
+    a: 'setup-4-events',
+    b: 'setup-4-events',
+    bPatch: { countryHolidays: 'US' },
+    bSuffix: '+ US',
+    title: 'Public holidays',
+    question: 'Do the US public holidays help to forecast NFL interest?',
+    lookAt:
+      'The MAE drops a little, yet B is closer to the data on fewer days than A. The whole gain sits on a handful of holidays: in “Where B wins” the biggest bump is in late November, which is Thanksgiving, with NFL games every year. Smaller bumps mark Martin Luther King Jr. Day (January), Labor Day (September) and Christmas. The dip in June is Juneteenth: with only three past dates to learn from, B gets it wrong.',
   },
   {
     a: 'setup-4-events',

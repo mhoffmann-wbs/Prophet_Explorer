@@ -8,6 +8,8 @@ export interface HomeTile {
   what: string
   /** What you take away from it. */
   learn: string
+  /** A page to look things up in, not a step of the path: it gets no step number. */
+  reference?: boolean
 }
 
 export const HOME_TILES: HomeTile[] = [
@@ -40,6 +42,13 @@ export const HOME_TILES: HomeTile[] = [
     title: 'A/B compare',
     what: 'Fit two models side by side on the same data, starting from a suggested pair or your own settings.',
     learn: 'Exactly what one changed setting does, since nothing else differs.',
+  },
+  {
+    route: 'glossary',
+    title: 'Glossary',
+    what: 'Every term the app uses in plain words, with its name in the Prophet Python library and a link to where you can try it.',
+    learn: 'The vocabulary, whenever a word on another page is new to you.',
+    reference: true,
   },
 ]
 

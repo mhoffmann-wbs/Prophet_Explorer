@@ -1,5 +1,5 @@
 import { useEffect, useState, type ReactNode } from 'react'
-import { COMPARE_CAPTIONS, COMPARE_INTRO, COMPARE_PRESENT_START, COMPARE_TAKEAWAY, DEFAULT_PAIR, PAIRS, SETTING_LABEL, settingActive, settingValue } from '../../content/compare'
+import { COMPARE_CAPTIONS, COMPARE_INTRO, COMPARE_PRESENT_START, COMPARE_TAKEAWAY, DEFAULT_PAIR, type Pair, PAIRS, SETTING_LABEL, settingActive, settingValue } from '../../content/compare'
 import { term } from '../../content/glossary'
 import { DEFAULT_CONFIG } from '../../sim/config'
 import { changedPaths, matchSetup, SETUPS, setupById } from '../../sim/setups'
@@ -27,6 +27,10 @@ interface Configs {
 }
 
 const configsOf = (aId: string, bId: string): Configs => ({ a: structuredClone(setupById(aId)!.config), b: structuredClone(setupById(bId)!.config) })
+/** A suggested pair's configs: B may add settings (bPatch) on top of its setup. */
+const pairConfigs = (p: Pair): Configs => ({ a: structuredClone(setupById(p.a)!.config), b: { ...structuredClone(setupById(p.b)!.config), ...p.bPatch } })
+/** How a pair names its sides, e.g. "4" and "4 + US holidays". */
+const sideName = (p: Pair, side: Side) => (side === 'a' ? String(setupById(p.a)!.n) : `${setupById(p.b)!.n}${p.bSuffix ? ` ${p.bSuffix}` : ''}`)
 const isConfigs = (v: unknown) => !!v && typeof v === 'object' && isConfig((v as Configs).a) && isConfig((v as Configs).b)
 
 /** Deep link #/compare/4-vs-6: setup 4 as A, setup 6 as B. */
@@ -56,7 +60,7 @@ function viewRange(view: View, r: FitResult): [number, number] {
 }
 
 export function ComparePage({ param }: { param?: string }) {
-  const [configs, setConfigs] = useStored<Configs>('prophet-explorer:compare', configsOf(DEFAULT_PAIR.a, DEFAULT_PAIR.b), isConfigs)
+  const [configs, setConfigs] = useStored<Configs>('prophet-explorer:compare', pairConfigs(DEFAULT_PAIR), isConfigs)
   const [level, setLevel] = useStored<Level>('prophet-explorer:level', 'guided', (v) => v === 'guided' || v === 'advanced')
   const [editing, setEditing] = useState<Record<Side, boolean>>({ a: false, b: false })
   const [view, setView] = useState<View>({ kind: 'window' })
@@ -80,8 +84,11 @@ export function ComparePage({ param }: { param?: string }) {
       return side === 'a' ? { a: c, b: synced } : { a: synced, b: c }
     })
 
-  const activePair = PAIRS.findIndex((p) => matchSetup(configs.a)?.id === p.a && matchSetup(configs.b)?.id === p.b)
-  const loadPair = (k: number) => setConfigs(configsOf(PAIRS[k].a, PAIRS[k].b))
+  const activePair = PAIRS.findIndex((p) => {
+    const c = pairConfigs(p)
+    return changedPaths(c.a, configs.a).length === 0 && changedPaths(c.b, configs.b).length === 0
+  })
+  const loadPair = (k: number) => setConfigs(pairConfigs(PAIRS[k]))
 
   const ra = fa.result
   const rb = fb.result
@@ -98,14 +105,14 @@ export function ComparePage({ param }: { param?: string }) {
         index={activePair}
         count={PAIRS.length}
         tour="A/B compare"
-        title={pair && `${setupById(pair.a)!.n} vs ${setupById(pair.b)!.n}: ${pair.title}`}
+        title={pair && `${sideName(pair, 'a')} vs ${sideName(pair, 'b')}: ${pair.title}`}
         say={pair ? pair.question : COMPARE_PRESENT_START}
         lookAt={pair?.lookAt}
         stats={
           pair && (
             <>
-              <PresenterStat label={`A: setup ${setupById(pair.a)!.n} MAE`} value={ready ? ra.metrics.mae : undefined} />
-              <PresenterStat label={`B: setup ${setupById(pair.b)!.n} MAE`} value={ready ? rb.metrics.mae : undefined} delta={ready ? rb.metrics.mae! - ra.metrics.mae! : undefined} />
+              <PresenterStat label={`A: setup ${sideName(pair, 'a')} MAE`} value={ready ? ra.metrics.mae : undefined} />
+              <PresenterStat label={`B: setup ${sideName(pair, 'b')} MAE`} value={ready ? rb.metrics.mae : undefined} delta={ready ? rb.metrics.mae! - ra.metrics.mae! : undefined} />
             </>
           )
         }
@@ -196,7 +203,7 @@ function PairPicker({ active, onPick }: { active: number; onPick: (k: number) =>
           {PAIRS.map((p, k) => (
             <button key={p.title} className={'pair-btn' + (k === active ? ' active' : '')} aria-pressed={k === active} onClick={() => onPick(k)}>
               <span className="muted small">
-                {setupById(p.a)!.n} vs {setupById(p.b)!.n}
+                {sideName(p, 'a')} vs {sideName(p, 'b')}
               </span>{' '}
               {p.title}
             </button>
@@ -225,6 +232,14 @@ function PairPicker({ active, onPick }: { active: number; onPick: (k: number) =>
   )
 }
 
+/** A side's heading: its setup, a setup plus public holidays, or the student's own settings. */
+function sideTitle(c: ProphetConfig): string {
+  const setup = matchSetup(c)
+  if (setup) return `${setup.n}. ${setup.name}`
+  const base = c.countryHolidays && matchSetup({ ...c, countryHolidays: null })
+  return base ? `${base.n}. ${base.name} + ${c.countryHolidays} holidays` : 'Your own settings'
+}
+
 interface SideProps {
   side: Side
   config: ProphetConfig
@@ -237,14 +252,13 @@ interface SideProps {
 }
 
 function SideCard({ side, config, setConfig, fit, editing, toggleEdit, level, setLevel }: SideProps) {
-  const setup = matchSetup(config)
   const r = fit.result
   return (
     <section className={`card side side-${side}`} aria-label={`Model ${side.toUpperCase()}`}>
       <header className="side-head">
         {tag(side)}
         <div className="side-title">
-          <h2>{setup ? `${setup.n}. ${setup.name}` : 'Your own settings'}</h2>
+          <h2>{sideTitle(config)}</h2>
           <p className="muted small">{describeConfig(config)}</p>
         </div>
       </header>

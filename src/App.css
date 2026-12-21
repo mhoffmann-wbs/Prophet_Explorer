@@ -167,7 +167,7 @@
   margin: 0;
   padding: 0;
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr));
+  grid-template-columns: repeat(6, minmax(0, 1fr));
   gap: 12px;
 }
 .home-tile {
@@ -208,6 +208,7 @@
   border-radius: inherit;
 }
 .home-step {
+  align-self: flex-start;
   display: inline-grid;
   place-items: center;
   width: 26px;
@@ -248,7 +249,23 @@
   font-size: 13px;
   font-weight: 600;
 }
+.home-tile.reference .home-step {
+  width: auto;
+  padding: 0 8px;
+  border-radius: 999px;
+  background: var(--surface-2);
+  color: var(--text-2);
+  font-size: 11px;
+}
+@media (max-width: 1250px) {
+  .home-tiles {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
 @media (max-width: 760px) {
+  .home-tiles {
+    grid-template-columns: 1fr;
+  }
   .home-hero {
     grid-template-columns: 1fr;
     gap: 12px;

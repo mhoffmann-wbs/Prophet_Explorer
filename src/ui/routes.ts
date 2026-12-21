@@ -8,6 +8,7 @@ export const ROUTES = [
   { id: 'blocks', label: 'Building blocks' },
   { id: 'compare', label: 'A/B compare' },
   { id: 'data', label: 'Data' },
+  { id: 'glossary', label: 'Glossary' },
 ] as const
 
 export type RouteId = (typeof ROUTES)[number]['id']

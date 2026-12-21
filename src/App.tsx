@@ -10,6 +10,7 @@ const SetupsPage = lazy(() => import('./ui/setups/SetupsPage').then((m) => ({ de
 const BlocksPage = lazy(() => import('./ui/blocks/BlocksPage').then((m) => ({ default: m.BlocksPage })))
 const ComparePage = lazy(() => import('./ui/compare/ComparePage').then((m) => ({ default: m.ComparePage })))
 const DataPage = lazy(() => import('./ui/data/DataPage').then((m) => ({ default: m.DataPage })))
+const GlossaryPage = lazy(() => import('./ui/glossary/GlossaryPage').then((m) => ({ default: m.GlossaryPage })))
 
 /** Prophet's building blocks; the same colours mark them in every chart. */
 const LEGEND = [
@@ -87,6 +88,8 @@ export default function App() {
           <BlocksPage param={route.param} />
         ) : route.id === 'compare' ? (
           <ComparePage param={route.param} />
+        ) : route.id === 'glossary' ? (
+          <GlossaryPage param={route.param} />
         ) : (
           <DataPage />
         )}

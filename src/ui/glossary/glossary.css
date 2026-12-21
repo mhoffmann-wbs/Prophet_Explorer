@@ -1,0 +1,114 @@
+.glossary {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding-bottom: 32px;
+}
+.gl-head {
+  padding: 18px 22px;
+}
+.gl-head h2 {
+  margin: 0 0 4px;
+}
+.gl-head > p {
+  max-width: 110ch;
+  margin: 0 0 12px;
+}
+.gl-search {
+  width: 100%;
+  max-width: 640px;
+  padding: 8px 12px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+  font-size: 15px;
+}
+.gl-search:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+.gl-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 12px 0 6px;
+}
+.gl-chip {
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text);
+  border-radius: 999px;
+  padding: 3px 12px;
+  font: inherit;
+  font-size: 13px;
+  cursor: pointer;
+}
+.gl-chip:hover {
+  border-color: var(--accent);
+}
+.gl-chip.on {
+  background: var(--accent-soft);
+  border-color: var(--accent);
+  color: var(--accent);
+  font-weight: 600;
+}
+.gl-count {
+  margin: 0;
+}
+.gl-empty {
+  padding: 14px 18px;
+}
+.gl-group .section-title {
+  margin: 8px 0 8px;
+}
+.gl-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 360px), 1fr));
+  gap: 12px;
+}
+.gl-card {
+  padding: 14px 16px;
+  scroll-margin-top: 12px;
+  transition: border-color 0.3s, box-shadow 0.3s;
+}
+.gl-highlight {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-soft);
+}
+.gl-card h4 {
+  margin: 0 0 6px;
+  font-size: 15.5px;
+}
+.gl-anchor {
+  color: var(--text);
+  text-decoration: none;
+}
+.gl-anchor:hover {
+  color: var(--accent);
+}
+.gl-card p {
+  margin: 0 0 8px;
+}
+.gl-card p:last-child {
+  margin-bottom: 0;
+}
+.gl-prophet code {
+  font-family: var(--mono);
+  font-size: 12.5px;
+  color: var(--accent);
+  overflow-wrap: anywhere;
+}
+.gl-see {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+}
+.gl-link {
+  color: var(--accent);
+  text-decoration: none;
+}
+.gl-link:hover {
+  text-decoration: underline;
+}

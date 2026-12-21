@@ -34,9 +34,9 @@ export function Home() {
       <p className="section-title">Suggested path</p>
       <ol className="home-tiles">
         {HOME_TILES.map((t, i) => (
-          <li key={t.route} className="home-tile card">
+          <li key={t.route} className={'home-tile card' + (t.reference ? ' reference' : '')}>
             <span className="home-step" aria-hidden>
-              {i + 1}
+              {t.reference ? 'A–Z' : i + 1}
             </span>
             <h3>
               {/* The title link stretches over the whole tile (see .home-tile a.home-link::after). */}

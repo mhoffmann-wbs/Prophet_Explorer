@@ -1,5 +1,6 @@
 // Claims of the building-block texts (src/content/blocks.ts) that are new with the weekly Fourier mode and the
-// holidays playground, checked on the engine. The other playgrounds' claims are in PLAN.md (M6).
+// holidays playground, and of the "Public holidays" pair in src/content/compare.ts, checked on the engine. The other
+// playgrounds' claims are in PLAN.md (M6).
 import { describe, expect, it } from 'vitest'
 import { countryHolidayEffects } from './inspect'
 import { runProphet } from './prophet'
@@ -62,5 +63,34 @@ describe('country holidays', () => {
 
   it('a tiny prior scale also shrinks the NFL events, so the event-days MAE gets much worse', () => {
     expect(country('US', 0.01).metrics.eventMae!).toBeGreaterThan(country('US').metrics.eventMae! + 1)
+  })
+})
+
+describe('compare pair: setup 4 vs setup 4 + US holidays', () => {
+  /** |error A| − |error B| on each held-out day (positive: B is closer). */
+  const gains = () => {
+    const a = fit(S4)
+    const b = country('US')
+    return a.ds.slice(a.nTrain).map((ds, k) => {
+      const i = a.nTrain + k
+      return { ds, gain: Math.abs(a.y[i] - a.yhat[i]) - Math.abs(b.y[i] - b.yhat[i]) }
+    })
+  }
+
+  it('B has the lower MAE, yet is closer on fewer days than A', () => {
+    expect(country('US').metrics.mae!).toBeLessThan(fit(S4).metrics.mae!)
+    const g = gains()
+    expect(g.filter((x) => x.gain > 0).length).toBeLessThan(g.filter((x) => x.gain < 0).length)
+  })
+
+  it('the gain sits on a few holidays: Thanksgiving most, then Labor Day, Christmas, MLK Day; Juneteenth gets worse', () => {
+    const g = gains()
+    const at = (ds: string) => g.find((x) => x.ds === ds)!.gain
+    const top = [...g].sort((x, y) => y.gain - x.gain)
+    expect(top[0].ds).toBe('2024-11-28') // Thanksgiving
+    for (const ds of ['2024-09-02', '2024-12-25', '2024-01-15']) expect(at(ds)).toBeGreaterThan(4) // Labor Day, Christmas, MLK Day
+    expect(at('2024-06-19')).toBeLessThan(-4) // Juneteenth
+    const juneteenth = countryHolidayEffects(country('US')).find((e) => e.name === 'Juneteenth National Independence Day')!
+    expect(juneteenth.days.filter((d) => d < country('US').day[country('US').nTrain]).length).toBe(3)
   })
 })
